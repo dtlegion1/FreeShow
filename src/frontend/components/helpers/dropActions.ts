@@ -149,6 +149,7 @@ export const dropActions = {
             const extraFiles: string[] = []
             const pptFiles: string[] = []
             const projectFiles: string[] = []
+            const videopsalmFiles: string[] = []
 
             data = data
                 .map((a) => {
@@ -164,6 +165,11 @@ export const dropActions = {
                     if (extension === "project") {
                         projectFiles.push(path)
                         return
+                    }
+
+                    if (extension === "vpc" || extension === "zip") {
+                        videopsalmFiles.push(path)
+                        return null
                     }
 
                     if (drag.id === "files" && !files[drop.id].includes(extension)) {
@@ -194,6 +200,7 @@ export const dropActions = {
             if (pptFiles.length) sendMain(Main.IMPORT_FILES, { id: "powerpoint", paths: pptFiles })
             // iport projects
             if (projectFiles.length) sendMain(Main.IMPORT_FILES, { id: "freeshow_project", paths: projectFiles })
+            if (videopsalmFiles.length) sendMain(Main.IMPORT_FILES, { id: "videopsalm", paths: videopsalmFiles })
         } else if (drag.id === "urls") {
             data = await Promise.all(
                 data.map(async (url) => {

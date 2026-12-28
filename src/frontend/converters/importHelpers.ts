@@ -10,6 +10,21 @@ import { actionTags, activeDrawerTab, activePopup, activeProject, activeRename, 
 import { newToast } from "../utils/common"
 import { convertText } from "./txt"
 
+export function createSongbookCategory(name: string, icon = "song") {
+    const cleaned = (name || "VideoPsalm").trim() || "VideoPsalm"
+    const id = cleaned.toLowerCase().replace(/[()]/g, "").trim().replace(/\s+/g, "_")
+    if (get(categories)[id]) return id
+
+    const data: Category = { name: cleaned, icon }
+    history({ id: "UPDATE", newData: { data }, oldData: { id }, location: { page: "drawer", id: "category_shows" } })
+
+    setTimeout(() => {
+        activeRename.set(null)
+    })
+
+    return id
+}
+
 export function createCategory(name: string, icon = "song", { isDefault, isArchive }: { isDefault?: boolean; isArchive?: boolean } = {}) {
     // return selected category if it is empty
     const selectedCategory = get(drawerTabsData).shows?.activeSubTab || ""

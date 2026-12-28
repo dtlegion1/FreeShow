@@ -41,9 +41,9 @@
         },
         {
             name: "VideoPsalm",
-            extensions: ["json", "vpc"],
+            extensions: ["json", "vpc", "zip"],
             id: "videopsalm",
-            tutorial: "Find the .vpc or .json file(s) often located in Documents\\VideoPsalm\\Songbooks"
+            tutorial: "Find the .vpc, .json, or .zip songbook file(s) often located in Documents\\VideoPsalm\\Songbooks. Dropping a .vpc file or a .zip bundle of songbooks also works."
         },
         { name: "OpenLP/OpenLyrics", extensions: ["xml", "sqlite"], id: "openlp" },
         { name: "OpenSong", extensions: [], id: "opensong" },

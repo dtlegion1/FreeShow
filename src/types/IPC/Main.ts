@@ -207,7 +207,11 @@ export enum Main {
     AI_GET_STATUS = "AI_GET_STATUS",
     AI_SETUP = "AI_SETUP",
     AI_SET_KEY = "AI_SET_KEY",
-    AI_LLM_COMPLETE = "AI_LLM_COMPLETE"
+    AI_LLM_COMPLETE = "AI_LLM_COMPLETE",
+    // EEDS Live Listen
+    EEDS_HTTP = "EEDS_HTTP",
+    EEDS_WS_CONNECT = "EEDS_WS_CONNECT",
+    EEDS_WS_DISCONNECT = "EEDS_WS_DISCONNECT"
 }
 
 export interface MainSendPayloads {
@@ -331,6 +335,8 @@ export interface MainSendPayloads {
     [Main.AI_SETUP]: AiSetupOptions
     [Main.AI_SET_KEY]: { providerId: AIProviderId; key: string }
     [Main.AI_LLM_COMPLETE]: { providerId: AIProviderId; model: string; options: { systemPrompt?: string; prompt: string; jsonSchema?: any; temperature?: number; maxTokens?: number } }
+    [Main.EEDS_HTTP]: { baseUrl: string; path: string; method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"; body?: any; timeoutMs?: number }
+    [Main.EEDS_WS_CONNECT]: { baseUrl: string }
 }
 
 export interface MainReturnPayloads {
@@ -449,6 +455,9 @@ export interface MainReturnPayloads {
     [Main.AI_SETUP]: Promise<boolean>
     [Main.AI_SET_KEY]: Promise<boolean>
     [Main.AI_LLM_COMPLETE]: Promise<{ text: string; error?: string; code?: string; retryAfter?: number }>
+    [Main.EEDS_HTTP]: Promise<{ ok: boolean; status: number; data: any; error?: string }>
+    [Main.EEDS_WS_CONNECT]: { connecting: boolean }
+    [Main.EEDS_WS_DISCONNECT]: { disconnected: boolean }
 }
 
 ///////////
