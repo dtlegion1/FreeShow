@@ -16,6 +16,7 @@
     import StageLayouts from "./components/stage/StageLayouts.svelte"
     import Resizeable from "./components/system/Resizeable.svelte"
     import Timeline from "./components/timeline/Timeline.svelte"
+    import HybridLayout from "./components/eeds/HybridLayout.svelte"
     import { activeEdit, activePage, activeProfile, activeProject, activeShow, activeStage, ai, currentWindow, editMode, focusMode, loaded, os, projectView, resized, showChangeProfileMenu, showsCache, special } from "./stores"
     import { DEFAULT_WIDTH } from "./utils/common"
 
@@ -34,90 +35,94 @@
 </script>
 
 <div class="column">
-    {#if !$focusMode}
-        <Top {isWindows} />
-    {/if}
-    <div class="row">
-        <Resizeable id="leftPanel">
-            <div class="left">
+    {#if $special.eedsHybridLayout && page === "show" && !$focusMode}
+        <HybridLayout />
+    {:else}
+        {#if !$focusMode}
+            <Top {isWindows} />
+        {/if}
+        <div class="row">
+            <Resizeable id="leftPanel">
+                <div class="left">
+                    {#if page === "show"}
+                        {#key $activeProfile}
+                            <Projects />
+                        {/key}
+                    {:else if page === "edit"}
+                        <Navigation />
+                    {:else if page === "stage"}
+                        <StageLayouts />
+                    {:else if page === "draw"}
+                        <DrawTabs />
+                    {:else if page === "settings"}
+                        <SettingsTabs />
+                    {/if}
+                </div>
+            </Resizeable>
+
+            <div class="center">
                 {#if page === "show"}
-                    {#key $activeProfile}
-                        <Projects />
-                    {/key}
+                    {#if $focusMode}
+                        <LazyLoad component={() => import("./components/show/focus/FocusMode.svelte")} show={$focusMode} />
+                    {:else}
+                        <Show />
+                    {/if}
                 {:else if page === "edit"}
-                    <Navigation />
-                {:else if page === "stage"}
-                    <StageLayouts />
+                    <LazyLoad component={() => import("./components/edit/Editor.svelte")} show={page === "edit"} />
                 {:else if page === "draw"}
-                    <DrawTabs />
+                    <LazyLoad component={() => import("./components/draw/Slide.svelte")} show={page === "draw"} />
                 {:else if page === "settings"}
-                    <SettingsTabs />
+                    <LazyLoad component={() => import("./components/settings/Settings.svelte")} show={page === "settings"} />
+                {:else if page === "stage"}
+                    <LazyLoad component={() => import("./components/stage/StageLayout.svelte")} show={page === "stage"} />
                 {/if}
             </div>
-        </Resizeable>
 
-        <div class="center">
-            {#if page === "show"}
-                {#if $focusMode}
-                    <LazyLoad component={() => import("./components/show/focus/FocusMode.svelte")} show={$focusMode} />
-                {:else}
-                    <Show />
-                {/if}
-            {:else if page === "edit"}
-                <LazyLoad component={() => import("./components/edit/Editor.svelte")} show={page === "edit"} />
-            {:else if page === "draw"}
-                <LazyLoad component={() => import("./components/draw/Slide.svelte")} show={page === "draw"} />
-            {:else if page === "settings"}
-                <LazyLoad component={() => import("./components/settings/Settings.svelte")} show={page === "settings"} />
-            {:else if page === "stage"}
-                <LazyLoad component={() => import("./components/stage/StageLayout.svelte")} show={page === "stage"} />
-            {/if}
+            <Resizeable id="rightPanel" let:width side="right">
+                <div class="right" class:row={width > DEFAULT_WIDTH * 1.8}>
+                    <Preview />
+                    {#if page === "show"}
+                        {#if $activeShow && ($activeShow.type === "show" || $activeShow.type === undefined) && !$focusMode}
+                            <ShowTools />
+                        {/if}
+                    {:else if page === "edit"}
+                        {#if $activeEdit.type === "media" || $activeEdit.type === "camera"}
+                            <LazyLoad component={() => import("./components/edit/MediaTools.svelte")} show={$activeEdit.type === "media" || $activeEdit.type === "camera"} />
+                        {:else if $activeEdit.type === "audio"}
+                            <LazyLoad component={() => import("./components/edit/AudioTools.svelte")} show={$activeEdit.type === "audio"} />
+                        {:else if $activeEdit.type === "effect"}
+                            <LazyLoad component={() => import("./components/edit/EffectTools.svelte")} show={$activeEdit.type === "effect"} />
+                        {:else if $activeEdit.type === "scene"}
+                            <LazyLoad component={() => import("./components/edit/SceneTools.svelte")} show={$activeEdit.type === "scene"} />
+                        {:else if $activeEdit.type === "overlay" || $activeEdit.type === "template" || $showsCache[$activeShow?.id || ""]}
+                            {#if $focusMode || (($activeEdit.type || "show") === "show" && $editMode !== "default")}
+                                <!-- show nothing -->
+                            {:else}
+                                <LazyLoad component={() => import("./components/edit/EditTools.svelte")} show={!$focusMode} />
+                            {/if}
+                        {/if}
+                    {:else if page === "draw"}
+                        <LazyLoad component={() => import("./components/draw/DrawSettings.svelte")} show={page === "draw"} />
+                    {:else if page === "stage" && $activeStage.id}
+                        <LazyLoad component={() => import("./components/stage/StageTools.svelte")} show={page === "stage" && !!$activeStage.id} />
+                    {:else if page === "settings"}
+                        <LazyLoad component={() => import("./components/settings/SettingsTools.svelte")} show={page === "settings"} />
+                    {/if}
+                </div>
+            </Resizeable>
         </div>
 
-        <Resizeable id="rightPanel" let:width side="right">
-            <div class="right" class:row={width > DEFAULT_WIDTH * 1.8}>
-                <Preview />
-                {#if page === "show"}
-                    {#if $activeShow && ($activeShow.type === "show" || $activeShow.type === undefined) && !$focusMode}
-                        <ShowTools />
-                    {/if}
-                {:else if page === "edit"}
-                    {#if $activeEdit.type === "media" || $activeEdit.type === "camera"}
-                        <LazyLoad component={() => import("./components/edit/MediaTools.svelte")} show={$activeEdit.type === "media" || $activeEdit.type === "camera"} />
-                    {:else if $activeEdit.type === "audio"}
-                        <LazyLoad component={() => import("./components/edit/AudioTools.svelte")} show={$activeEdit.type === "audio"} />
-                    {:else if $activeEdit.type === "effect"}
-                        <LazyLoad component={() => import("./components/edit/EffectTools.svelte")} show={$activeEdit.type === "effect"} />
-                    {:else if $activeEdit.type === "scene"}
-                        <LazyLoad component={() => import("./components/edit/SceneTools.svelte")} show={$activeEdit.type === "scene"} />
-                    {:else if $activeEdit.type === "overlay" || $activeEdit.type === "template" || $showsCache[$activeShow?.id || ""]}
-                        {#if $focusMode || (($activeEdit.type || "show") === "show" && $editMode !== "default")}
-                            <!-- show nothing -->
-                        {:else}
-                            <LazyLoad component={() => import("./components/edit/EditTools.svelte")} show={!$focusMode} />
-                        {/if}
-                    {/if}
-                {:else if page === "draw"}
-                    <LazyLoad component={() => import("./components/draw/DrawSettings.svelte")} show={page === "draw"} />
-                {:else if page === "stage" && $activeStage.id}
-                    <LazyLoad component={() => import("./components/stage/StageTools.svelte")} show={page === "stage" && !!$activeStage.id} />
-                {:else if page === "settings"}
-                    <LazyLoad component={() => import("./components/settings/SettingsTools.svelte")} show={page === "settings"} />
-                {/if}
-            </div>
-        </Resizeable>
-    </div>
+        {#if page === "show" && $special.projectTimelineActive && $activeProject && !$projectView}
+            <Resizeable id="project_timeline" side="bottom" maxWidth={DEFAULT_WIDTH} minWidth={40}>
+                {#key $activeProject}
+                    <Timeline type="project" isClosed={$resized.project_timeline <= 40} />
+                {/key}
+            </Resizeable>
+        {/if}
 
-    {#if page === "show" && $special.projectTimelineActive && $activeProject && !$projectView}
-        <Resizeable id="project_timeline" side="bottom" maxWidth={DEFAULT_WIDTH} minWidth={40}>
-            {#key $activeProject}
-                <Timeline type="project" isClosed={$resized.project_timeline <= 40} />
-            {/key}
-        </Resizeable>
-    {/if}
-
-    {#if $loaded && (page === "show" || page === "edit")}
-        <LazyLoad component={() => import("./components/drawer/Drawer.svelte")} show={$loaded && (page === "show" || page === "edit")} />
+        {#if $loaded && (page === "show" || page === "edit")}
+            <LazyLoad component={() => import("./components/drawer/Drawer.svelte")} show={$loaded && (page === "show" || page === "edit")} />
+        {/if}
     {/if}
 
     {#if $showChangeProfileMenu && $activeProfile !== null}

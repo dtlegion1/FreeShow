@@ -1,4 +1,6 @@
 import Database from "better-sqlite3"
+import fs from "fs"
+import os from "os"
 import path, { join } from "path"
 import protobufjs from "protobufjs"
 // @ts-ignore (strange Rollup TS build problem, suddenly not realizing that the decleration exists)
@@ -117,6 +119,12 @@ export async function importShow(id: string, files: string[] | null) {
         await importOverlay(files)
         return
     }
+    if (id === "videopsalm") {
+        data = await importVideoPsalmFiles(files)
+        if (!data.length) return
+        sendToMain(ToMain.IMPORT2, { channel: id, data })
+        return
+    }
 
     const zip = ["zip", "probundle", "vpc", "qsp"]
     const zipFiles = files.filter((a) => zip.includes(a.slice(a.lastIndexOf(".") + 1).toLowerCase()))
@@ -149,6 +157,80 @@ export async function importShow(id: string, files: string[] | null) {
     }
 
     sendToMain(ToMain.IMPORT2, { channel: id, data })
+}
+
+async function importVideoPsalmFiles(files: string[]) {
+    const data: FileData[] = []
+    for (const filePath of files) {
+        await collectVideoPsalmFile(filePath, data, 0)
+    }
+    return data
+}
+
+async function collectVideoPsalmFile(filePath: string, data: FileData[], depth: number) {
+    if (!filePath || depth > 5) return
+
+    const extension = getExtension(filePath)
+    const zipFile = await isZip(filePath)
+    if (zipFile) {
+        const entries = await decompressZip([filePath], true)
+        for (const entry of entries) {
+            const entryExt = (entry.extension || "").toLowerCase()
+            const buffer = Buffer.isBuffer(entry.content) ? entry.content : Buffer.from(String(entry.content || ""), "utf8")
+            if (!buffer.length) continue
+
+            if (isZipBuffer(buffer) || entryExt === "zip" || entryExt === "vpc") {
+                if (isZipBuffer(buffer)) {
+                    const tempPath = path.join(os.tmpdir(), `freeshow-videopsalm-${Date.now()}-${Math.random().toString(16).slice(2)}.${entryExt || "zip"}`)
+                    try {
+                        fs.writeFileSync(tempPath, buffer)
+                        await collectVideoPsalmFile(tempPath, data, depth + 1)
+                    } finally {
+                        fs.rmSync(tempPath, { force: true })
+                    }
+                    continue
+                }
+            }
+
+            if (entryExt && !["vpc", "json", "txt", ""].includes(entryExt)) continue
+
+            data.push({
+                content: decodeSongbookBuffer(buffer),
+                name: path.basename(entry.name || filePath).replace(/\.[^.]+$/, ""),
+                extension: entryExt || extension
+            })
+        }
+        return
+    }
+
+    try {
+        const buffer = await readFileBufferAsync(filePath)
+        data.push({
+            content: decodeSongbookBuffer(buffer),
+            path: filePath,
+            name: getFileName(filePath),
+            extension
+        })
+    } catch (err) {
+        console.error("Error reading VideoPsalm file:", filePath, err)
+    }
+}
+
+function isZipBuffer(buffer: Buffer) {
+    return buffer.length >= 4 && buffer[0] === 0x50 && buffer[1] === 0x4b && (buffer[2] === 0x03 || buffer[2] === 0x05 || buffer[2] === 0x07) && (buffer[3] === 0x04 || buffer[3] === 0x06 || buffer[3] === 0x08)
+}
+
+function decodeSongbookBuffer(buffer: Buffer) {
+    if (buffer.length >= 2 && buffer[0] === 0xff && buffer[1] === 0xfe) return buffer.toString("utf16le").replace(/^\uFEFF/, "")
+    if (buffer.length >= 2 && buffer[0] === 0xfe && buffer[1] === 0xff) {
+        const swapped = Buffer.alloc(buffer.length - 2)
+        for (let i = 2; i + 1 < buffer.length; i += 2) {
+            swapped[i - 2] = buffer[i + 1]
+            swapped[i - 1] = buffer[i]
+        }
+        return swapped.toString("utf16le")
+    }
+    return buffer.toString("utf8").replace(/^\uFEFF/, "")
 }
 
 async function readFile(filePath: string, encoding: BufferEncoding = "utf8", id?: string) {

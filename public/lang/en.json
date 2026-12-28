@@ -1853,6 +1853,8 @@
         "processing": "Processing...",
         "transcription": "Transcription",
         "auto_present": "Auto present",
+        "eeds_hybrid_layout": "EEDS hybrid layout",
+        "eeds_live_listen": "EEDS Live Listen",
         "confidence_ask": "Always ask",
         "confidence_highest": "If confident",
         "confidence_high": "If high confidence",
