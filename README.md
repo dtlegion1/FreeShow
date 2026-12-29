@@ -21,6 +21,10 @@
 </p>
 <br />
 
+## EEDS Presenter notes
+
+- Follow mode (local faster-whisper): [docs/eeds-follow.md](docs/eeds-follow.md)
+
 ## Get Started Using FreeShow
 
 [![](https://markdown-videos.vercel.app/youtube/9_1lUNcrU1w)](https://youtu.be/9_1lUNcrU1w)

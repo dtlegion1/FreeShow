@@ -26,6 +26,7 @@ export enum ToMain {
     AI_STATUS = "AI_STATUS",
     AI_TRANSCRIPT = "AI_TRANSCRIPT",
     EEDS_WS_EVENT = "EEDS_WS_EVENT",
+    EEDS_FOLLOW_EVENT = "EEDS_FOLLOW_EVENT",
     // Unified provider callbacks
     PROVIDER_CONNECT = "PROVIDER_CONNECT",
     PROVIDER_PROJECTS = "PROVIDER_PROJECTS",
@@ -83,6 +84,7 @@ export interface ToMainSendPayloads {
     [ToMain.AI_STATUS]: { state: "listening" | "stopped" | "error"; message?: string }
     [ToMain.AI_TRANSCRIPT]: { text: string; interim?: boolean; startMs?: number; endMs?: number; language?: string; music?: boolean; utteranceEnd?: boolean; confidence?: number; glue?: boolean }
     [ToMain.EEDS_WS_EVENT]: { type: "status" | "message"; status?: "connecting" | "connected" | "disconnected" | "error"; url?: string; error?: string; payload?: any }
+    [ToMain.EEDS_FOLLOW_EVENT]: { type: "status" | "message"; running?: boolean; connected?: boolean; spawned?: boolean; error?: string; model?: string; payload?: any }
     [ToMain.HID_DATA]: { path?: string; data: number[] }
 }
 

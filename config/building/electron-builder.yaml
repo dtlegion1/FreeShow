@@ -26,6 +26,13 @@ extraResources:
       to: slideshow
       filter:
           - connector-*
+    - from: sidecar/faster-whisper/
+      to: faster-whisper
+      filter:
+          - server.py
+          - requirements.txt
+          - install-windows.ps1
+          - start-windows.ps1
 
 # windows
 

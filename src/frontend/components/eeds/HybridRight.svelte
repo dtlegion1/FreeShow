@@ -9,11 +9,12 @@
     import Preview from "../output/preview/Preview.svelte"
     import ShowTools from "../show/ShowTools.svelte"
     import MaterialButton from "../inputs/MaterialButton.svelte"
+    import FollowPanel from "./FollowPanel.svelte"
     import LiveListenPanel from "./LiveListenPanel.svelte"
     import NextSlidePreview from "./NextSlidePreview.svelte"
     import { OutputHelper } from "../helpers/OutputHelper"
 
-    let tab: "timers" | "audio" | "props" | "macros" | "listen" = "timers"
+    let tab: "timers" | "audio" | "props" | "macros" | "listen" | "follow" = "timers"
     $: audioTab = $drawerTabsData.audio?.activeSubTab || null
     $: overlayTab = $drawerTabsData.overlays?.activeSubTab || null
     $: t = (key: string) => eedsText(key, $language)
@@ -46,10 +47,13 @@
         <MaterialButton isActive={tab === "props"} on:click={() => (tab = "props")}>{t("props")}</MaterialButton>
         <MaterialButton isActive={tab === "macros"} on:click={() => (tab = "macros")}>{t("macros")}</MaterialButton>
         <MaterialButton isActive={tab === "listen"} on:click={() => (tab = "listen")}>{t("liveListen")}</MaterialButton>
+        <MaterialButton isActive={tab === "follow"} on:click={() => (tab = "follow")}>{t("followTab")}</MaterialButton>
     </div>
 
     <div class="utility">
-        {#if tab === "listen"}
+        {#if tab === "follow"}
+            <FollowPanel />
+        {:else if tab === "listen"}
             <LiveListenPanel />
         {:else if tab === "audio"}
             <Audio active={audioTab} searchValue="" />
