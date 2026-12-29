@@ -5,14 +5,12 @@
     import Resizeable from "../system/Resizeable.svelte"
     import HybridRight from "./HybridRight.svelte"
     import HybridSidebar from "./HybridSidebar.svelte"
-    import HybridToolbar from "./HybridToolbar.svelte"
 
     $: mediaTab = $drawerTabsData.media?.activeSubTab || null
     let mediaOpen = true
 </script>
 
-<div class="hybrid">
-    <HybridToolbar />
+<div class="hybrid" data-testid="eeds-workspace">
     <div class="workspace">
         <Resizeable id="leftPanel">
             <HybridSidebar />
@@ -42,6 +40,8 @@
     .hybrid {
         display: flex;
         flex-direction: column;
+        flex: 1;
+        min-height: 0;
         height: 100%;
         background: #121316;
         color: #f3f3f3;

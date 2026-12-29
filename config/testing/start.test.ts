@@ -57,9 +57,9 @@ test("Launch electron app", async () => {
         // Capture a screenshot.
         // await window.screenshot({ path: "intro.png" })
 
-        // Wait for the app UI to be interactive: either the first-run setup popup or the main top bar.
+        // Wait for the app UI to be interactive: either the first-run setup popup or the EEDS toolbar.
         await window
-            .locator(".popup button.start, .top")
+            .locator(".popup button.start, [data-testid=eeds-toolbar]")
             .first()
             .waitFor({ timeout: 10 * timeoutMs })
 
@@ -90,12 +90,31 @@ test("Launch electron app", async () => {
         if (didSetup) await skipGuide.waitFor({ timeout: 5 * timeoutMs })
         if ((await skipGuide.count()) > 0) await skipGuide.click({ timeout: timeoutMs })
 
-        // Create a new project, then try creating a new show under the project
-        await window.getByText("New project").first().click({ timeout: timeoutMs })
-        await window.getByText("New show").first().click({ timeout: timeoutMs })
+        // The app must boot straight into the EEDS workspace with no stock/classic layout or Hybrid/Stock switcher.
+        await expect(window.locator("[data-testid=eeds-toolbar]")).toBeVisible({ timeout: 5 * timeoutMs })
+        await expect(window.locator("[data-testid=eeds-workspace]")).toBeVisible({ timeout: 5 * timeoutMs })
+        await expect(window.locator("[data-testid=eeds-sidebar]")).toBeVisible({ timeout: timeoutMs })
+        await expect(window.locator("[data-testid=eeds-preview]")).toBeVisible({ timeout: timeoutMs })
+        await expect(window.getByText("EEDS FreeShow")).toBeVisible({ timeout: timeoutMs })
+        await expect(window.getByText("Agenda").first()).toBeVisible({ timeout: timeoutMs })
+        await expect(window.getByRole("button", { name: "Songbooks" })).toBeVisible({ timeout: timeoutMs })
+        await expect(window.getByRole("button", { name: "Bibles" })).toBeVisible({ timeout: timeoutMs })
+        await expect(window.getByRole("button", { name: "Live Listen" })).toBeVisible({ timeout: timeoutMs })
+        await expect(window.locator("[data-testid=eeds-live-listen]")).toBeVisible({ timeout: timeoutMs })
+        await expect(window.getByText("Daily agendas")).toBeVisible({ timeout: timeoutMs })
+        await expect(window.locator(".top")).toHaveCount(0)
+        await expect(window.getByText("Stock layout")).toHaveCount(0)
+        await expect(window.getByRole("button", { name: "Hybrid" })).toHaveCount(0)
+        await expect(window.getByRole("button", { name: "Stock" })).toHaveCount(0)
+        await expect(window.getByTitle("Toggle EEDS hybrid layout")).toHaveCount(0)
+        await expect(window.getByTitle("Switch to FreeShow layout")).toHaveCount(0)
+
+        // Create a project from the EEDS agenda, then create a new show
+        await window.locator("[data-testid=eeds-sidebar] button[data-title='Add']").first().click({ timeout: timeoutMs })
+        await window.keyboard.press("Control+n")
 
         // Expect the create-show popup to be visible (the name input is part of it)
-        await expect(window.locator("#name")).toBeVisible({ timeout: timeoutMs })
+        await expect(window.locator("#name")).toBeVisible({ timeout: 5 * timeoutMs })
 
         // Fill name of show
         await window.locator("#name").fill("New Test Show", { timeout: timeoutMs })

@@ -7,21 +7,21 @@
     import ChatWidget from "./components/chat/ChatWidget.svelte"
     import ProfileChangerMenu from "./components/main/ProfileChangerMenu.svelte"
     import Tipbar from "./components/main/Tipbar.svelte"
-    import Top from "./components/main/Top.svelte"
     import Preview from "./components/output/preview/Preview.svelte"
     import SettingsTabs from "./components/settings/SettingsTabs.svelte"
     import Projects from "./components/show/Projects.svelte"
-    import Show from "./components/show/Show.svelte"
     import ShowTools from "./components/show/ShowTools.svelte"
     import StageLayouts from "./components/stage/StageLayouts.svelte"
     import Resizeable from "./components/system/Resizeable.svelte"
-    import Timeline from "./components/timeline/Timeline.svelte"
     import HybridLayout from "./components/eeds/HybridLayout.svelte"
-    import { activeEdit, activePage, activeProfile, activeProject, activeShow, activeStage, ai, currentWindow, editMode, focusMode, loaded, os, projectView, resized, showChangeProfileMenu, showsCache, special } from "./stores"
+    import HybridToolbar from "./components/eeds/HybridToolbar.svelte"
+    import { usesEedsWorkspace } from "./eeds/layout"
+    import { activeEdit, activePage, activeProfile, activeShow, activeStage, ai, currentWindow, editMode, focusMode, loaded, os, showChangeProfileMenu, showsCache } from "./stores"
     import { DEFAULT_WIDTH } from "./utils/common"
 
     $: page = $activePage
     $: isWindows = !$currentWindow && $os.platform === "win32"
+    $: eedsWorkspace = usesEedsWorkspace(page, $focusMode)
 
     let previousId = ""
     $: if ($activeShow?.id !== previousId) showOpened()
@@ -35,12 +35,13 @@
 </script>
 
 <div class="column">
-    {#if $special.eedsHybridLayout && page === "show" && !$focusMode}
+    {#if !$focusMode}
+        <HybridToolbar {isWindows} />
+    {/if}
+
+    {#if eedsWorkspace}
         <HybridLayout />
     {:else}
-        {#if !$focusMode}
-            <Top {isWindows} />
-        {/if}
         <div class="row">
             <Resizeable id="leftPanel">
                 <div class="left">
@@ -64,8 +65,6 @@
                 {#if page === "show"}
                     {#if $focusMode}
                         <LazyLoad component={() => import("./components/show/focus/FocusMode.svelte")} show={$focusMode} />
-                    {:else}
-                        <Show />
                     {/if}
                 {:else if page === "edit"}
                     <LazyLoad component={() => import("./components/edit/Editor.svelte")} show={page === "edit"} />
@@ -112,16 +111,8 @@
             </Resizeable>
         </div>
 
-        {#if page === "show" && $special.projectTimelineActive && $activeProject && !$projectView}
-            <Resizeable id="project_timeline" side="bottom" maxWidth={DEFAULT_WIDTH} minWidth={40}>
-                {#key $activeProject}
-                    <Timeline type="project" isClosed={$resized.project_timeline <= 40} />
-                {/key}
-            </Resizeable>
-        {/if}
-
-        {#if $loaded && (page === "show" || page === "edit")}
-            <LazyLoad component={() => import("./components/drawer/Drawer.svelte")} show={$loaded && (page === "show" || page === "edit")} />
+        {#if $loaded && page === "edit"}
+            <LazyLoad component={() => import("./components/drawer/Drawer.svelte")} show={$loaded && page === "edit"} />
         {/if}
     {/if}
 

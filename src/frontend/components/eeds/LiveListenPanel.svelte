@@ -31,7 +31,7 @@
     }
 </script>
 
-<div class="panel">
+<div class="panel" data-testid="eeds-live-listen">
     <div class="header">
         <strong>EEDS Live Listen</strong>
         <span class="status {$liveListenStatus}">{$liveListenStatus}</span>

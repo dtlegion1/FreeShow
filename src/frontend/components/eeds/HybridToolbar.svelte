@@ -1,25 +1,19 @@
 <script lang="ts">
-    import { activePage, outputDisplay, outputs, quickSearchActive, special } from "../../stores"
+    import { activePage, outputDisplay, outputs, quickSearchActive } from "../../stores"
     import { toggleOutputs } from "../helpers/output"
     import Icon from "../helpers/Icon.svelte"
     import MaterialButton from "../inputs/MaterialButton.svelte"
+
+    export let isWindows = false
 
     $: physicalOutputWindows = Object.values($outputs).filter((a) => a.enabled && !a.invisible)
 
     function go(page: any) {
         activePage.set(page)
     }
-
-    function toggleHybrid() {
-        special.update((value) => {
-            if (value.eedsHybridLayout) delete value.eedsHybridLayout
-            else value.eedsHybridLayout = true
-            return value
-        })
-    }
 </script>
 
-<div class="toolbar">
+<div class="toolbar" class:drag={!isWindows} data-testid="eeds-toolbar">
     <div class="brand">EEDS FreeShow</div>
     <div class="group">
         <MaterialButton title="Search" on:click={() => quickSearchActive.set(true)}>
@@ -54,6 +48,10 @@
             <Icon id="media" white />
             <span>Media</span>
         </MaterialButton>
+        <MaterialButton title="Draw" isActive={$activePage === "draw"} on:click={() => go("draw")}>
+            <Icon id="draw" white />
+            <span>Draw</span>
+        </MaterialButton>
     </div>
     <div class="group right">
         <span class="pill" class:on={$outputDisplay}>Audience</span>
@@ -65,12 +63,8 @@
             <Icon id="outputs" white />
             <span>{$outputDisplay ? "Live" : "Go Live"}</span>
         </MaterialButton>
-        <MaterialButton title="Settings" on:click={() => go("settings")}>
+        <MaterialButton title="Settings" isActive={$activePage === "settings"} on:click={() => go("settings")}>
             <Icon id="settings" white />
-        </MaterialButton>
-        <MaterialButton title="Switch to FreeShow layout" on:click={toggleHybrid}>
-            <Icon id="reset" white />
-            <span>Stock layout</span>
         </MaterialButton>
     </div>
 </div>
@@ -86,6 +80,12 @@
         background: #1b1b1d;
         border-bottom: 1px solid #2c2c30;
         color: #f2f2f2;
+    }
+    .toolbar.drag {
+        -webkit-app-region: drag;
+    }
+    .toolbar.drag :global(button) {
+        -webkit-app-region: no-drag;
     }
     .brand {
         font-weight: 700;
