@@ -430,8 +430,21 @@
     {/if}
 {/if}
 
+<Title label="NDI®" icon="ndi" />
+<MaterialToggleSwitch
+    label="NDI®"
+    checked={!!currentOutput?.ndi}
+    defaultValue={false}
+    on:change={(e) => {
+        updateOutput("ndi", e.detail)
+        if (e.detail) {
+            updateOutput("transparent", true)
+            if (!currentOutput?.ndiData?.name) updateNdiData("EEDS Presenter", "name")
+        }
+    }}
+/>
+
 {#if currentOutput?.ndi}
-    <Title label="NDI®" icon="ndi" />
 
     <InputRow>
         {#if currentOutput.invisible && !currentOutput.blackmagic}
@@ -441,7 +454,7 @@
     </InputRow>
 
     <InputRow>
-        <MaterialTextInput label="inputs.name" value={currentOutput.ndiData?.name || `FreeShow NDI${currentOutput.name ? ` - ${currentOutput.name}` : ""}`} defaultValue={`FreeShow NDI${currentOutput.name ? ` - ${currentOutput.name}` : ""}`} on:change={(e) => updateNdiData(e.detail, "name")} />
+        <MaterialTextInput label="inputs.name" value={currentOutput.ndiData?.name || `EEDS Presenter${currentOutput.name ? ` - ${currentOutput.name}` : ""}`} defaultValue={`EEDS Presenter${currentOutput.name ? ` - ${currentOutput.name}` : ""}`} on:change={(e) => updateNdiData(e.detail, "name")} />
         <MaterialTextInput label="inputs.group" title="settings.comma_seperated" value={currentOutput.ndiData?.groups || ""} defaultValue="" placeholder="public" on:change={(e) => updateNdiData(e.detail, "groups")} />
     </InputRow>
 

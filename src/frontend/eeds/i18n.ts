@@ -55,7 +55,15 @@ const STRINGS: { [locale: string]: { [key: string]: string } } = {
         noSong: "No song selected",
         endOfShow: "End of show",
         statusReady: "Ready",
-        statusLive: "On air"
+        statusLive: "On air",
+        ndiTitle: "NDI output",
+        ndiHint: "Send the audience output to OBS on the church LAN. The default source name is EEDS Presenter.",
+        ndiEnable: "Send NDI output",
+        ndiSourceName: "NDI source name",
+        ndiStage: "Also send stage display",
+        ndiAlpha: "Transparent lyrics (alpha)",
+        ndiObsHint: "In OBS, add an NDI Source and choose this name. NDI® is a registered trademark of Vizrt NDI AB.",
+        ndiLicense: "NDI uses the free NDI runtime. The NDI SDK is royalty-free but not open source."
     },
     fr_FR: {
         brand: "EEDS Presenter",
@@ -111,7 +119,15 @@ const STRINGS: { [locale: string]: { [key: string]: string } } = {
         noSong: "Aucun cantique sélectionné",
         endOfShow: "Fin du cantique",
         statusReady: "Prêt",
-        statusLive: "À l'antenne"
+        statusLive: "À l'antenne",
+        ndiTitle: "Sortie NDI",
+        ndiHint: "Envoyer la sortie assemblée vers OBS sur le réseau de l'église. Le nom par défaut est EEDS Presenter.",
+        ndiEnable: "Envoyer la sortie NDI",
+        ndiSourceName: "Nom de la source NDI",
+        ndiStage: "Envoyer aussi l'écran de scène",
+        ndiAlpha: "Paroles transparentes (alpha)",
+        ndiObsHint: "Dans OBS, ajoutez une source NDI et choisissez ce nom. NDI® est une marque déposée de Vizrt NDI AB.",
+        ndiLicense: "NDI utilise le runtime NDI gratuit. Le SDK NDI est libre de droits mais n'est pas open source."
     },
     ht: {
         brand: "EEDS Presenter",
@@ -167,7 +183,15 @@ const STRINGS: { [locale: string]: { [key: string]: string } } = {
         noSong: "Pa gen chan chwazi",
         endOfShow: "Fen chan an",
         statusReady: "Pare",
-        statusLive: "Sou lè"
+        statusLive: "Sou lè",
+        ndiTitle: "Sòti NDI",
+        ndiHint: "Voye sòti asanble a bay OBS sou rezo legliz la. Non sous la pa default se EEDS Presenter.",
+        ndiEnable: "Voye sòti NDI",
+        ndiSourceName: "Non sous NDI",
+        ndiStage: "Voye ekran sèn nan tou",
+        ndiAlpha: "Pawòl transparan (alfa)",
+        ndiObsHint: "Nan OBS, ajoute yon sous NDI epi chwazi non sa a. NDI® se yon mak anrejistre Vizrt NDI AB.",
+        ndiLicense: "NDI sèvi ak runtime NDI gratis la. SDK NDI a gratis men li pa open source."
     }
 }
 
