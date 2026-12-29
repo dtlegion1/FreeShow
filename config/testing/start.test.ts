@@ -102,7 +102,8 @@ test("Launch electron app", async () => {
         await expect(window.getByRole("button", { name: "Live Listen" })).toBeVisible({ timeout: timeoutMs })
         await expect(window.locator("[data-testid=eeds-live-listen]")).toBeVisible({ timeout: timeoutMs })
         await expect(window.getByText("Daily agendas")).toBeVisible({ timeout: timeoutMs })
-        await expect(window.locator(".top")).toHaveCount(0)
+        // Preview also uses a .top class; the stock layout bar is the one with the FreeShow heading.
+        await expect(window.locator(".top h1")).toHaveCount(0)
         await expect(window.getByText("Stock layout")).toHaveCount(0)
         await expect(window.getByRole("button", { name: "Hybrid" })).toHaveCount(0)
         await expect(window.getByRole("button", { name: "Stock" })).toHaveCount(0)
