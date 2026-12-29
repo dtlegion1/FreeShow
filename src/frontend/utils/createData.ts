@@ -30,7 +30,12 @@ export function createData(paths: MainFilePaths) {
                     type: "slide_text",
                     slideOffset: 1,
                     lineCount: 2,
-                    style: "width:1870px;height:330px;left:25px;top:725px;font-family: Arial;font-weight:bold;color:#aaaaaa;",
+                    style: "width:1870px;height:280px;left:25px;top:700px;font-family: Arial;font-weight:bold;color:#aaaaaa;",
+                    align: ""
+                },
+                clock: {
+                    type: "clock",
+                    style: "width:420px;height:90px;left:1475px;top:20px;font-family: Arial;font-weight:bold;font-size:64px;",
                     align: ""
                 }
             }

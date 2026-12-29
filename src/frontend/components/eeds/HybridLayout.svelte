@@ -1,13 +1,26 @@
 <script lang="ts">
-    import { drawerTabsData } from "../../stores"
-    import Media from "../drawer/media/Media.svelte"
+    import { onMount } from "svelte"
+    import { language, outputDisplay } from "../../stores"
+    import { eedsText } from "../../eeds/i18n"
+    import { ensureEedsStageClock } from "../../eeds/stageLayout"
     import Show from "../show/Show.svelte"
     import Resizeable from "../system/Resizeable.svelte"
     import HybridRight from "./HybridRight.svelte"
     import HybridSidebar from "./HybridSidebar.svelte"
 
-    $: mediaTab = $drawerTabsData.media?.activeSubTab || null
-    let mediaOpen = true
+    $: t = (key: string) => eedsText(key, $language)
+
+    let clock = ""
+    function tick() {
+        clock = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    }
+
+    onMount(() => {
+        ensureEedsStageClock()
+        tick()
+        const timer = setInterval(tick, 15000)
+        return () => clearInterval(timer)
+    })
 </script>
 
 <div class="hybrid" data-testid="eeds-workspace">
@@ -20,19 +33,17 @@
             <div class="slides">
                 <Show />
             </div>
-            <div class="media-bin" class:closed={!mediaOpen}>
-                <button class="media-toggle" on:click={() => (mediaOpen = !mediaOpen)}>{mediaOpen ? "Media" : "Media ▴"}</button>
-                {#if mediaOpen}
-                    <div class="media-body">
-                        <Media active={mediaTab} searchValue="" />
-                    </div>
-                {/if}
-            </div>
         </div>
 
         <Resizeable id="rightPanel" side="right">
             <HybridRight />
         </Resizeable>
+    </div>
+
+    <div class="status" data-testid="eeds-status">
+        <span>{$outputDisplay ? t("statusLive") : t("statusReady")}</span>
+        <span>{clock}</span>
+        <span>Space / → {t("next")} · F2 {t("clearText")} · Esc {t("clearAll")} · ? {t("shortcuts")}</span>
     </div>
 </div>
 
@@ -64,28 +75,14 @@
         min-height: 0;
         overflow: auto;
     }
-    .media-bin {
-        height: 220px;
-        border-top: 1px solid #2c2c30;
+    .status {
         display: flex;
-        flex-direction: column;
-        background: #18191d;
-    }
-    .media-bin.closed {
-        height: 28px;
-    }
-    .media-toggle {
-        height: 28px;
-        background: #22242a;
-        color: #ddd;
-        border: none;
-        text-align: left;
-        padding: 0 10px;
-        cursor: pointer;
-    }
-    .media-body {
-        flex: 1;
-        min-height: 0;
-        overflow: auto;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 4px 10px;
+        font-size: 0.75em;
+        background: #1b1b1d;
+        border-top: 1px solid #2c2c30;
+        color: #cfcfcf;
     }
 </style>

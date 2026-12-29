@@ -1,5 +1,7 @@
 <script lang="ts">
-    import { activePage, outputDisplay, outputs, quickSearchActive } from "../../stores"
+    import { activePage, activePopup, language, outputDisplay, outputs, quickSearchActive } from "../../stores"
+    import { eedsText, EEDS_UI_LANGUAGES } from "../../eeds/i18n"
+    import { setLanguage } from "../../utils/language"
     import { toggleOutputs } from "../helpers/output"
     import Icon from "../helpers/Icon.svelte"
     import MaterialButton from "../inputs/MaterialButton.svelte"
@@ -7,6 +9,7 @@
     export let isWindows = false
 
     $: physicalOutputWindows = Object.values($outputs).filter((a) => a.enabled && !a.invisible)
+    $: t = (key: string) => eedsText(key, $language)
 
     function go(page: any) {
         activePage.set(page)
@@ -14,56 +17,45 @@
 </script>
 
 <div class="toolbar" class:drag={!isWindows} data-testid="eeds-toolbar">
-    <div class="brand">EEDS FreeShow</div>
+    <div class="brand">{t("brand")}</div>
     <div class="group">
-        <MaterialButton title="Search" on:click={() => quickSearchActive.set(true)}>
-            <Icon id="search" white />
-            <span>Search</span>
-        </MaterialButton>
-        <MaterialButton title="Text" on:click={() => go("edit")}>
-            <Icon id="text" white />
-            <span>Text</span>
-        </MaterialButton>
-        <MaterialButton title="Theme" on:click={() => go("edit")}>
-            <Icon id="theme" white />
-            <span>Theme</span>
-        </MaterialButton>
-        <MaterialButton title="Show" isActive={$activePage === "show"} on:click={() => go("show")}>
+        <MaterialButton title={t("show")} isActive={$activePage === "show"} on:click={() => go("show")}>
             <Icon id="slide" white />
-            <span>Show</span>
+            <span>{t("show")}</span>
         </MaterialButton>
-        <MaterialButton title="Edit" isActive={$activePage === "edit"} on:click={() => go("edit")}>
+        <MaterialButton title={t("edit")} isActive={$activePage === "edit"} on:click={() => go("edit")}>
             <Icon id="edit" white />
-            <span>Edit</span>
+            <span>{t("edit")}</span>
         </MaterialButton>
-        <MaterialButton title="Reflow" on:click={() => go("edit")}>
-            <Icon id="slide" white />
-            <span>Reflow</span>
+        <MaterialButton title={t("stage")} isActive={$activePage === "stage"} on:click={() => go("stage")}>
+            <Icon id="stage" white />
+            <span>{t("stage")}</span>
         </MaterialButton>
-        <MaterialButton title="Bible" on:click={() => go("show")}>
-            <Icon id="scripture" white />
-            <span>Bible</span>
-        </MaterialButton>
-        <MaterialButton title="Media" on:click={() => go("show")}>
-            <Icon id="media" white />
-            <span>Media</span>
-        </MaterialButton>
-        <MaterialButton title="Draw" isActive={$activePage === "draw"} on:click={() => go("draw")}>
+        <MaterialButton title={t("draw")} isActive={$activePage === "draw"} on:click={() => go("draw")}>
             <Icon id="draw" white />
-            <span>Draw</span>
+            <span>{t("draw")}</span>
+        </MaterialButton>
+        <MaterialButton title={t("search")} on:click={() => quickSearchActive.set(true)}>
+            <Icon id="search" white />
+            <span>{t("search")}</span>
+        </MaterialButton>
+        <MaterialButton title={t("shortcuts")} on:click={() => activePopup.set("shortcuts")}>
+            <Icon id="info" white />
+            <span>{t("shortcuts")}</span>
         </MaterialButton>
     </div>
     <div class="group right">
-        <span class="pill" class:on={$outputDisplay}>Audience</span>
-        <MaterialButton title="Stage" isActive={$activePage === "stage"} on:click={() => go("stage")}>
-            <Icon id="stage" white />
-            <span>Stage</span>
-        </MaterialButton>
-        <MaterialButton title="Live" red={$outputDisplay} disabled={!physicalOutputWindows.length} on:click={() => toggleOutputs(null)}>
+        <div class="langs" data-testid="eeds-language">
+            {#each EEDS_UI_LANGUAGES as lang}
+                <button class="lang" class:active={$language === lang.id} on:click={() => setLanguage(lang.id)}>{lang.label}</button>
+            {/each}
+        </div>
+        <span class="pill" class:on={$outputDisplay}>{t("audience")}</span>
+        <MaterialButton title={t("goLive")} red={$outputDisplay} disabled={!physicalOutputWindows.length} on:click={() => toggleOutputs(null)}>
             <Icon id="outputs" white />
-            <span>{$outputDisplay ? "Live" : "Go Live"}</span>
+            <span>{$outputDisplay ? t("live") : t("goLive")}</span>
         </MaterialButton>
-        <MaterialButton title="Settings" isActive={$activePage === "settings"} on:click={() => go("settings")}>
+        <MaterialButton title={t("settings")} isActive={$activePage === "settings"} on:click={() => go("settings")}>
             <Icon id="settings" white />
         </MaterialButton>
     </div>
@@ -75,7 +67,7 @@
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        min-height: 52px;
+        min-height: 48px;
         padding: 0 10px;
         background: #1b1b1d;
         border-bottom: 1px solid #2c2c30;
@@ -102,6 +94,7 @@
     .group.right {
         justify-content: flex-end;
         flex: 0 0 auto;
+        gap: 8px;
     }
     .toolbar :global(button) {
         flex-direction: column;
@@ -110,6 +103,24 @@
         border-radius: 4px;
         font-size: 0.72em;
         gap: 2px;
+    }
+    .langs {
+        display: flex;
+        gap: 2px;
+    }
+    .lang {
+        min-width: 34px !important;
+        padding: 4px 6px !important;
+        background: #2a2a2e;
+        color: #ddd;
+        border: none;
+        cursor: pointer;
+        font-size: 0.75em;
+        flex-direction: row !important;
+    }
+    .lang.active {
+        background: #8b1e3f;
+        color: #fff;
     }
     .pill {
         font-size: 0.75em;

@@ -1,0 +1,51 @@
+{
+    "main": {
+        "welcome": "Byenveni",
+        "quit": "Kite",
+        "docs": "Dokimantasyon",
+        "about": "Sou",
+        "unnamed": "San non",
+        "drop": "Lage isit",
+        "search": "Chèche",
+        "quick_search": "Chèche rapid",
+        "search_active": "Y ap chèche",
+        "none": "Okenn",
+        "more": "Plis",
+        "finished": "Fini",
+        "open": "Louvri",
+        "system_open": "Louvri nan sistèm nan",
+        "yes": "Wi",
+        "no": "Non"
+    },
+    "titlebar": {
+        "file": "Fichye",
+        "edit": "Modifye",
+        "view": "Gade",
+        "help": "Èd"
+    },
+    "guide": {
+        "start": "Gid rapid",
+        "skip": "Sote"
+    },
+    "tabs": {
+        "shows": "Chan",
+        "media": "Medya",
+        "overlays": "Anons",
+        "audio": "Odyo",
+        "scripture": "Bib",
+        "timers": "Revèy"
+    },
+    "clear": {
+        "all": "Efase tout",
+        "slide": "Efase tèks",
+        "background": "Efase medya",
+        "overlays": "Efase anons",
+        "audio": "Efase odyo"
+    },
+    "preview": {
+        "_next_slide": "Pwochen",
+        "_previous_slide": "Anvan",
+        "show_preview": "Montre apèsi",
+        "_hide_preview": "Kache apèsi"
+    }
+}
