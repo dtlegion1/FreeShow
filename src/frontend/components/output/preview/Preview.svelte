@@ -27,6 +27,8 @@
     import MultiOutputs from "./MultiOutputs.svelte"
     import SpotifyController from "./SpotifyController.svelte"
 
+    export let hideOperatorControls = false
+
     $: allActiveOutputs = getActiveOutputs($outputs, true, true, true)
     $: outputId = allActiveOutputs[0]
     let currentOutput: any = {}
@@ -268,7 +270,7 @@
         </Button>
     {/if}
 
-    {#if enablePreview}
+    {#if enablePreview && !hideOperatorControls}
         <div class="section" style="margin-bottom: 2px;" class:float={!isSplitted && $activePage !== "show" && $activePage !== "settings"} class:light class:isOptimized>
             <ShowActions {currentOutput} {ref} {linesIndex} {maxLines} />
         </div>
@@ -276,17 +278,19 @@
 
     {#if $activePage === "show"}
         <div class="section clear-btns" style="margin-top: 2px;">
-            <ClearButtons bind:autoChange activeClear={updatedActiveClear} on:update={(e) => (activeClear = e.detail)} />
+            {#if !hideOperatorControls}
+                <ClearButtons bind:autoChange activeClear={updatedActiveClear} on:update={(e) => (activeClear = e.detail)} />
+            {/if}
 
-            {#if updatedActiveClear === "background"}
+            {#if updatedActiveClear === "background" || (hideOperatorControls && !isOutCleared("background", $outputs))}
                 <MediaControls currentOutput={currentBgOutput} outputId={backgroundOutputId} />
-            {:else if updatedActiveClear === "slide"}
+            {:else if !hideOperatorControls && updatedActiveClear === "slide"}
                 <Show {currentOutput} {ref} {linesIndex} {maxLines} />
-            {:else if updatedActiveClear === "overlays"}
+            {:else if !hideOperatorControls && updatedActiveClear === "overlays"}
                 <Overlay {currentOutput} />
-            {:else if updatedActiveClear === "audio"}
+            {:else if !hideOperatorControls && updatedActiveClear === "audio"}
                 <Audio />
-            {:else if updatedActiveClear === "nextTimer"}
+            {:else if !hideOperatorControls && updatedActiveClear === "nextTimer"}
                 {#if Object.keys($overlayTimers).length}
                     <!-- WIP display overlay timer time -->
                 {:else if timer?.timer}
@@ -297,8 +301,10 @@
             {/if}
         </div>
 
-        <IcecastStatus />
-        <SpotifyController />
+        {#if !hideOperatorControls}
+            <IcecastStatus />
+            <SpotifyController />
+        {/if}
     {/if}
 </div>
 

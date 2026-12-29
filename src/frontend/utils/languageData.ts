@@ -16,6 +16,7 @@ export const languages = {
     ua: "Українська", // Ukrainian
     tr: "Türkçe", // Turkish
     fr_FR: "Français", // French
+    ht: "Kreyòl Ayisyen", // Haitian Creole
     ru: "Русский", // Russian
     ko: "한국어", // Korean
     nl: "Nederlands", // Dutch
@@ -54,6 +55,7 @@ export const replace = {
     ua: ["ua", "uk"],
     tr: ["tr"],
     fr_FR: ["fr", "fr-FR"],
+    ht: ["ht", "ht-HT", "ht-ht"],
     ru: ["ru"],
     ko: ["ko"],
     nl: ["nl"],
@@ -88,6 +90,7 @@ export const languageFlags = {
     ua: "🇺🇦",
     tr: "🇹🇷",
     fr_FR: "🇫🇷",
+    ht: "🇭🇹",
     ru: "🇷🇺",
     ko: "🇰🇷",
     nl: "🇳🇱",

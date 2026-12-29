@@ -1,5 +1,7 @@
 <script lang="ts">
-    import { drawerTabsData } from "../../stores"
+    import { drawerTabsData, language, outLocked } from "../../stores"
+    import { eedsText } from "../../eeds/i18n"
+    import { blackout, clearEverything, clearMedia, clearText, showLogo } from "../../eeds/actions"
     import Audio from "../drawer/audio/Audio.svelte"
     import Overlays from "../drawer/pages/Overlays.svelte"
     import Actions from "../drawer/pages/Actions.svelte"
@@ -7,20 +9,31 @@
     import Preview from "../output/preview/Preview.svelte"
     import ShowTools from "../show/ShowTools.svelte"
     import MaterialButton from "../inputs/MaterialButton.svelte"
-    import HybridClearStrip from "./HybridClearStrip.svelte"
     import LiveListenPanel from "./LiveListenPanel.svelte"
+    import NextSlidePreview from "./NextSlidePreview.svelte"
+    import { OutputHelper } from "../helpers/OutputHelper"
 
-    let tab: "listen" | "audio" | "stage" | "timers" | "props" | "macros" = "listen"
+    let tab: "timers" | "audio" | "props" | "macros" | "listen" = "timers"
     $: audioTab = $drawerTabsData.audio?.activeSubTab || null
     $: overlayTab = $drawerTabsData.overlays?.activeSubTab || null
+    $: t = (key: string) => eedsText(key, $language)
 </script>
 
 <div class="hybrid-right" data-testid="eeds-preview">
-    <div class="preview-row">
-        <div class="preview">
-            <Preview />
-        </div>
-        <HybridClearStrip />
+    <div class="preview">
+        <Preview hideOperatorControls />
+    </div>
+
+    <NextSlidePreview />
+
+    <div class="live-controls" data-testid="eeds-live-controls">
+        <MaterialButton disabled={$outLocked} title={t("previous")} on:click={() => OutputHelper.advanceOutputs("previous")}>{t("previous")}</MaterialButton>
+        <MaterialButton disabled={$outLocked} title={t("next")} on:click={() => OutputHelper.advanceOutputs("next")}>{t("next")}</MaterialButton>
+        <MaterialButton disabled={$outLocked} title={t("clearText")} on:click={clearText} red>{t("clearTextShort")}</MaterialButton>
+        <MaterialButton disabled={$outLocked} title={t("clearMedia")} on:click={clearMedia} red>{t("clearMediaShort")}</MaterialButton>
+        <MaterialButton disabled={$outLocked} title={t("logo")} on:click={showLogo}>{t("logo")}</MaterialButton>
+        <MaterialButton disabled={$outLocked} title={t("black")} on:click={blackout} red>{t("black")}</MaterialButton>
+        <MaterialButton disabled={$outLocked} title={t("clearAll")} on:click={clearEverything} red>{t("clearAllShort")}</MaterialButton>
     </div>
 
     <div class="tools">
@@ -28,12 +41,11 @@
     </div>
 
     <div class="tabs">
-        <MaterialButton isActive={tab === "listen"} on:click={() => (tab = "listen")}>Live Listen</MaterialButton>
-        <MaterialButton isActive={tab === "audio"} on:click={() => (tab = "audio")}>Audio</MaterialButton>
-        <MaterialButton isActive={tab === "stage"} on:click={() => (tab = "stage")}>Messages</MaterialButton>
-        <MaterialButton isActive={tab === "timers"} on:click={() => (tab = "timers")}>Timers</MaterialButton>
-        <MaterialButton isActive={tab === "props"} on:click={() => (tab = "props")}>Props</MaterialButton>
-        <MaterialButton isActive={tab === "macros"} on:click={() => (tab = "macros")}>Macros</MaterialButton>
+        <MaterialButton isActive={tab === "timers"} on:click={() => (tab = "timers")}>{t("timers")}</MaterialButton>
+        <MaterialButton isActive={tab === "audio"} on:click={() => (tab = "audio")}>{t("audio")}</MaterialButton>
+        <MaterialButton isActive={tab === "props"} on:click={() => (tab = "props")}>{t("props")}</MaterialButton>
+        <MaterialButton isActive={tab === "macros"} on:click={() => (tab = "macros")}>{t("macros")}</MaterialButton>
+        <MaterialButton isActive={tab === "listen"} on:click={() => (tab = "listen")}>{t("liveListen")}</MaterialButton>
     </div>
 
     <div class="utility">
@@ -45,10 +57,8 @@
             <Timers searchValue="" />
         {:else if tab === "props"}
             <Overlays active={overlayTab} searchValue="" />
-        {:else if tab === "macros"}
-            <Actions searchValue="" />
         {:else}
-            <div class="messages">Stage messages and custom text remain available from the stock Show tools and Stage page.</div>
+            <Actions searchValue="" />
         {/if}
     </div>
 </div>
@@ -62,20 +72,28 @@
         background: #16171a;
         color: #eee;
     }
-    .preview-row {
-        display: flex;
-        min-height: 220px;
-        background: #000;
-    }
     .preview {
-        flex: 1;
-        min-width: 0;
+        min-height: 200px;
+        background: #000;
         display: flex;
         flex-direction: column;
     }
+    .live-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        padding: 6px;
+        background: #1d1e22;
+        border-top: 1px solid #2c2c30;
+    }
+    .live-controls :global(button) {
+        flex: 1 1 30%;
+        font-size: 0.75em;
+        padding: 6px 4px !important;
+    }
     .tools {
         border-top: 1px solid #2c2c30;
-        max-height: 180px;
+        max-height: 140px;
         overflow: auto;
     }
     .tabs {
@@ -90,9 +108,5 @@
         flex: 1;
         min-height: 0;
         overflow: auto;
-    }
-    .messages {
-        padding: 12px;
-        opacity: 0.75;
     }
 </style>

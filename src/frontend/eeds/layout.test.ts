@@ -34,6 +34,24 @@ describe("EEDS layout is always on", () => {
         expect(mainLayout).not.toContain("eedsHybridLayout")
         expect(mainLayout).not.toContain("<Top")
 
+        expect(toolbar).toContain('go("show")')
+        expect(toolbar).toContain('go("edit")')
+        expect(toolbar).not.toContain(">Bible<")
+        expect(toolbar).not.toContain(">Media<")
+        expect(toolbar).not.toContain(">Theme<")
+        expect(toolbar).not.toContain(">Reflow<")
+        expect(toolbar).not.toContain(">Text<")
+
+        const layout = readSrc("frontend/components/eeds/HybridLayout.svelte")
+        const right = readSrc("frontend/components/eeds/HybridRight.svelte")
+        const sidebar = readSrc("frontend/components/eeds/HybridSidebar.svelte")
+        expect(layout).not.toContain("media-bin")
+        expect(right).toContain("hideOperatorControls")
+        expect(right).toContain("eeds-live-controls")
+        expect(sidebar).toContain("eeds-song-search")
+        expect(sidebar).toContain("eeds-bible-lookup")
+        expect(sidebar).toContain("eeds-songbook-filter")
+
         for (const source of [toolbar, top, settings, mainLayout]) {
             expect(source).not.toContain("eedsHybridLayout")
             expect(source).not.toContain("Stock layout")
