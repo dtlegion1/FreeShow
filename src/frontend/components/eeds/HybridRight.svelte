@@ -15,7 +15,7 @@
     $: overlayTab = $drawerTabsData.overlays?.activeSubTab || null
 </script>
 
-<div class="hybrid-right">
+<div class="hybrid-right" data-testid="eeds-preview">
     <div class="preview-row">
         <div class="preview">
             <Preview />

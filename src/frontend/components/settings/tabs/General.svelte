@@ -43,7 +43,6 @@
 <MaterialToggleSwitch label="settings.use24hClock" checked={$timeFormat === "24"} on:change={(e) => timeFormat.set(e.detail ? "24" : "12")} />
 <MaterialToggleSwitch label="settings.disable_labels" checked={$labelsDisabled} defaultValue={false} on:change={(e) => labelsDisabled.set(e.detail)} />
 <MaterialToggleSwitch label="settings.full_colors" checked={$fullColors} defaultValue={false} on:change={(e) => fullColors.set(e.detail)} />
-<MaterialToggleSwitch label="EEDS hybrid layout (VideoPsalm sidebar + ProPresenter workspace)" checked={!!$special.eedsHybridLayout} defaultValue={false} on:change={(e) => updateSpecial(e.detail, "eedsHybridLayout")} />
 
 <!-- SLIDES -->
 

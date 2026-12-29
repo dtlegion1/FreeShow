@@ -75,7 +75,7 @@
 
 <svelte:window on:mousemove={onMove} on:mouseup={stopResize} />
 
-<div class="hybrid-sidebar">
+<div class="hybrid-sidebar" data-testid="eeds-sidebar">
     <div class="agenda" style="height: {split}%;">
         <div class="agenda-head">
             <div class="title">
@@ -102,7 +102,7 @@
         <div class="tabs">
             <MaterialButton isActive={libraryTab === "shows"} on:click={() => (libraryTab = "shows")}>Songbooks</MaterialButton>
             <MaterialButton isActive={libraryTab === "scripture"} on:click={() => (libraryTab = "scripture")}>Bibles</MaterialButton>
-            <MaterialButton title="Add" on:click={() => (libraryTab === "shows" ? activePopup.set("show") : activePopup.set("import_scripture"))}>
+            <MaterialButton title={libraryTab === "shows" ? "Import VideoPsalm songbook (.vpc / .zip)" : "Import Bible"} on:click={() => (libraryTab === "shows" ? sendMain(Main.IMPORT, { channel: "videopsalm", format: { name: "VideoPsalm", extensions: ["vpc", "zip", "json"] } }) : activePopup.set("import_scripture"))}>
                 <Icon id="add" white />
                 Add
             </MaterialButton>
