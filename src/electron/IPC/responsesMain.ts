@@ -10,6 +10,7 @@ import { Main } from "../../types/IPC/Main"
 import { ToMain } from "../../types/IPC/ToMain"
 import type { ErrorLog, LyricSearchResult, OS } from "../../types/Main"
 import { eedsHttpRequest, eedsWsConnect, eedsWsDisconnect } from "../eeds/liveListen"
+import { configureFollowSidecar, sendFollowAudio, simulateFollowTranscript, startFollowSidecar, stopFollowSidecar } from "../eeds/followSidecar"
 import { completeLLM, fetchProviderModels } from "../ai/llm/llmProviders"
 import { setAiKey } from "../ai/setup/aiKeys"
 import { aiHandleLocalSetup, LocalModelManager } from "../ai/setup/LocalModelManager"
@@ -312,7 +313,12 @@ export const mainResponses: MainResponses = {
     // EEDS Live Listen
     [Main.EEDS_HTTP]: (data) => eedsHttpRequest(data),
     [Main.EEDS_WS_CONNECT]: (data) => eedsWsConnect(data.baseUrl),
-    [Main.EEDS_WS_DISCONNECT]: () => eedsWsDisconnect()
+    [Main.EEDS_WS_DISCONNECT]: () => eedsWsDisconnect(),
+    [Main.EEDS_FOLLOW_START]: (data) => startFollowSidecar(data || {}),
+    [Main.EEDS_FOLLOW_STOP]: () => stopFollowSidecar(),
+    [Main.EEDS_FOLLOW_AUDIO]: (data) => sendFollowAudio(data.buffer),
+    [Main.EEDS_FOLLOW_CONFIG]: (data) => configureFollowSidecar(data || {}),
+    [Main.EEDS_FOLLOW_SIMULATE]: (data) => simulateFollowTranscript(data.text)
 }
 
 /// ///////

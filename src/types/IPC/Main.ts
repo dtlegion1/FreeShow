@@ -211,7 +211,12 @@ export enum Main {
     // EEDS Live Listen
     EEDS_HTTP = "EEDS_HTTP",
     EEDS_WS_CONNECT = "EEDS_WS_CONNECT",
-    EEDS_WS_DISCONNECT = "EEDS_WS_DISCONNECT"
+    EEDS_WS_DISCONNECT = "EEDS_WS_DISCONNECT",
+    EEDS_FOLLOW_START = "EEDS_FOLLOW_START",
+    EEDS_FOLLOW_STOP = "EEDS_FOLLOW_STOP",
+    EEDS_FOLLOW_AUDIO = "EEDS_FOLLOW_AUDIO",
+    EEDS_FOLLOW_CONFIG = "EEDS_FOLLOW_CONFIG",
+    EEDS_FOLLOW_SIMULATE = "EEDS_FOLLOW_SIMULATE"
 }
 
 export interface MainSendPayloads {
@@ -337,6 +342,10 @@ export interface MainSendPayloads {
     [Main.AI_LLM_COMPLETE]: { providerId: AIProviderId; model: string; options: { systemPrompt?: string; prompt: string; jsonSchema?: any; temperature?: number; maxTokens?: number } }
     [Main.EEDS_HTTP]: { baseUrl: string; path: string; method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"; body?: any; timeoutMs?: number }
     [Main.EEDS_WS_CONNECT]: { baseUrl: string }
+    [Main.EEDS_FOLLOW_START]: { language?: string; model?: string }
+    [Main.EEDS_FOLLOW_AUDIO]: { buffer: Uint8Array }
+    [Main.EEDS_FOLLOW_CONFIG]: { language?: string; model?: string }
+    [Main.EEDS_FOLLOW_SIMULATE]: { text: string }
 }
 
 export interface MainReturnPayloads {
@@ -458,6 +467,8 @@ export interface MainReturnPayloads {
     [Main.EEDS_HTTP]: Promise<{ ok: boolean; status: number; data: any; error?: string }>
     [Main.EEDS_WS_CONNECT]: { connecting: boolean }
     [Main.EEDS_WS_DISCONNECT]: { disconnected: boolean }
+    [Main.EEDS_FOLLOW_START]: { running: boolean; connected: boolean; spawned: boolean; error?: string; model?: string }
+    [Main.EEDS_FOLLOW_STOP]: { running: boolean; connected: boolean; spawned: boolean }
 }
 
 ///////////

@@ -9,6 +9,7 @@ import { markItemsAsPlayed } from "../../converters/project"
 import { sendMain } from "../../IPC/main"
 import { slideTimelineSpeedMultiplier } from "../../stores"
 import { getChatMessages, receiveChatMessage } from "../chat/chat"
+import { approveFollowMatch, getFollowState, setFollowOptions, undoFollowMatch } from "../../eeds/followMode"
 import { transposeText } from "../../utils/chordTranspose"
 import { triggerFunction } from "../../utils/common"
 import { obsSetScene, obsStartLivestream, obsStartRecording, obsStopLivestream, obsStopRecording } from "../../utils/obsTalk"
@@ -445,6 +446,13 @@ export const API_ACTIONS = {
     get_slide_thumbnail: (data: API_slide_thumbnail) => getSlideThumbnail(data),
     get_pdf_thumbnails: (data: API_media) => getPDFThumbnails(data),
     get_cleared: () => getClearedState(),
+    get_follow_state: () => getFollowState(),
+    follow_approve: () => approveFollowMatch(),
+    follow_undo: () => undoFollowMatch(),
+    follow_set_mode: (data: API_strval) => {
+        setFollowOptions({ autoFollow: data.value === "auto" })
+        return getFollowState()
+    },
 
     // CHAT
     send_chat_message: (data: ChatPayload) => receiveChatMessage(data),

@@ -7,6 +7,7 @@ import { AUDIO, BLACKMAGIC, CLOUD, EXPORT, MAIN, NDI, OMT, OUTPUT, STARTUP } fro
 import { Main } from "../types/IPC/Main"
 import type { Dictionary } from "../types/Settings"
 import { cleanupProtectedCache, registerProtectedProtocol } from "./data/protected"
+import { stopFollowSidecar } from "./eeds/followSidecar"
 import { config, setupStores } from "./data/store"
 import { receiveMain, sendMain } from "./IPC/main"
 import { autoErrorReport } from "./IPC/responsesMain"
@@ -391,6 +392,7 @@ process.on("SIGTERM", () => {
 })
 
 function cleanupBeforeQuit() {
+    stopFollowSidecar()
     ipcMain.removeAllListeners()
 
     // Remove window listeners and destroy windows if not already destroyed
