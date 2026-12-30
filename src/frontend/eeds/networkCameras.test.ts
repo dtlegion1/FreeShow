@@ -45,8 +45,8 @@ describe("EEDS network cameras", () => {
 
     it("flags NDI|HX sources so the operator gets a codec hint", () => {
         expect(looksLikeNdiHx("NDI_HX (NDI-26040)")).toBe(true)
-        expect(looksLikeNdiHx("EEDSPC (OBS Main Output)")).toBe(false)
+        expect(looksLikeNdiHx("EEDSPC (powerpoint  OBS)")).toBe(false)
         expect(ndiReceiveHint("NDI_HX (NDI-26040)", true)).toBe("ndiHxWaiting")
-        expect(ndiReceiveHint("EEDSPC (OBS)", false)).toBe("ndiRuntimeMissing")
+        expect(ndiReceiveHint("EEDSPC (powerpoint  OBS)", false)).toBe("ndiRuntimeMissing")
     })
 })

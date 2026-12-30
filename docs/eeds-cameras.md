@@ -8,7 +8,7 @@ Electron cannot play RTSP. The three FoMaKo PTZ cameras are restreamed by MediaM
 
 1. Open the **Cameras** tab in the left library.
 2. Click **PTZ 1**, **PTZ 2**, or **PTZ 3** to send that camera to the projector.
-3. Click an **NDI** tile, such as **EEDSPC (OBS)** or **NDI_HX (NDI-26040)**, to send that source instead.
+3. Click an **NDI** tile, such as **EEDSPC (powerpoint  OBS)** or **NDI_HX (NDI-26040)**, to send that source instead.
 4. Send a song or Bible slide as usual. The text overlays the live background.
 5. Use **Clear media** to take the camera off the projector. Use **Cover** or **Contain** to fill the screen or show the whole frame.
 6. If a camera is offline, the tile shows a message and retries. Presenter stays open.
@@ -80,7 +80,7 @@ OBS runs on **EEDSPC** (`192.168.1.15`) with the DistroAV / obs-ndi plugin.
 
 1. In OBS, open **Tools → DistroAV NDI Settings** (older builds: **NDI Output settings**).
 2. Enable **Main Output**.
-3. Set the Main Output name so the LAN source is easy to spot, for example `OBS` or `Main Output`. NDI then advertises names such as `EEDSPC (OBS)` or `EEDSPC (OBS Main Output)`.
+3. The church Main Output name is `powerpoint  OBS` (two spaces between `powerpoint` and `OBS`). NDI advertises that feed as `EEDSPC (powerpoint  OBS)`. Keep that exact name, including the two spaces.
 4. Leave Preview / Aux outputs off unless you also want those feeds.
 5. Keep EEDSPC and `eeds-live` on `192.168.1.0/24`. NDI discovery is local LAN traffic.
 

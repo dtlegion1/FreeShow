@@ -23,6 +23,7 @@
 
 ## EEDS Presenter notes
 
+- NDI output for OBS: [docs/eeds-ndi.md](docs/eeds-ndi.md)
 - Live cameras and NDI sources: [docs/eeds-cameras.md](docs/eeds-cameras.md)
 - Windows x64 installer: GitHub Actions workflow **Windows installer** (artifact `eeds-presenter-windows-x64`)
 
