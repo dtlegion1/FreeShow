@@ -23,6 +23,8 @@ The same controls are also available per output under **Settings → Display set
 
 The booth PC (`eeds-live`) and EEDSPC must be on the same LAN (`192.168.1.0/24`). NDI discovery uses the local network; it is not routed over Tailscale by default.
 
+Receiving the OBS program feed is a separate direction: Presenter’s **Cameras** tab discovers OBS on EEDSPC as `EEDSPC (powerpoint  OBS)`. The DistroAV Main Output name is `powerpoint  OBS`, with two spaces. See [eeds-cameras.md](eeds-cameras.md).
+
 ## Windows installer
 
 The existing GitHub Actions workflow **Windows installer** builds an unsigned NSIS `.exe` for Windows x64:
