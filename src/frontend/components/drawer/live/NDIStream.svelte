@@ -1,9 +1,12 @@
 <script lang="ts">
     import { createEventDispatcher, onDestroy, onMount } from "svelte"
     import { NDI } from "../../../../types/Channels"
-    import { outputs } from "../../../stores"
+    import { language, media, outputs } from "../../../stores"
+    import { eedsText } from "../../../eeds/i18n"
     import { send } from "../../../utils/request"
+    import { getMediaStyle } from "../../helpers/media"
     import { findMatchingOut } from "../../helpers/output"
+    import { looksLikeNdiHx } from "../../../eeds/networkCameras"
     import Card from "../Card.svelte"
     import { StreamCanvasRenderer } from "./streamCanvas"
     import { cacheStreamFrame, getCachedStreamFrame } from "./streamCache"
@@ -89,22 +92,46 @@
         renderer.destroy()
         stopStream()
         stopPreview?.()
+        if (waitTimer) clearTimeout(waitTimer)
         if (!background && !screen.outputId) send(NDI, ["RECEIVE_STOP"], { id: screen.id })
         if (background && !mirror && outputId) send(NDI, ["CAPTURE_DESTROY"], { id: screen.id, outputId })
     })
 
     let loaded = false
+    let waitHint = false
+    let waitTimer: ReturnType<typeof setTimeout> | null = null
+    $: mediaStyle = getMediaStyle($media[screen?.id], undefined)
+    $: fitStyle = style || `object-fit: ${mediaStyle.fit || "cover"};`
+    $: waitMessage = looksLikeNdiHx(screen.name) ? eedsText("ndiHxWaiting", $language) : eedsText("ndiWaiting", $language)
+    onMount(() => {
+        waitTimer = setTimeout(() => {
+            if (!loaded) waitHint = true
+        }, 8000)
+    })
+    $: if (loaded && waitTimer) {
+        clearTimeout(waitTimer)
+        waitTimer = null
+        waitHint = false
+    }
 </script>
 
 {#if background}
     <!-- hidden while the worker composites this stream -->
     <!-- data-source: part of the page's content hash (MainOutput.svelte) -->
-    <canvas bind:this={canvas} data-source={screen.id} style={composited ? `${style};visibility: hidden;` : style} />
+    <div class="ndi-background">
+        <canvas bind:this={canvas} data-source={screen.id} style={composited ? `${fitStyle};visibility: hidden;` : fitStyle} />
+        {#if waitHint && !loaded}
+            <div class="ndi-wait">{waitMessage}</div>
+        {/if}
+    </div>
 {:else}
     <!-- class="context #screen_card" -->
     <Card outlineColor={findMatchingOut(screen.id, $outputs)} active={findMatchingOut(screen.id, $outputs) !== null} on:click title={screen.name} label={screen.name} {loaded} icon="ndi" white showPlayOnHover>
-        <SelectElem style="display: flex;" id="ndi" data={{ id: screen.id, type: "ndi", name: screen.name }} draggable>
+        <SelectElem style="display: flex;position: relative;" id="ndi" data={{ id: screen.id, type: "ndi", name: screen.name }} draggable>
             <canvas bind:this={canvas} />
+            {#if waitHint && !loaded}
+                <div class="ndi-wait tile">{waitMessage}</div>
+            {/if}
         </SelectElem>
     </Card>
 {/if}
@@ -115,6 +142,34 @@
         height: 100%;
         /* aspect-ratio: 1920/1080; */
 
-        object-fit: contain;
+        object-fit: cover;
+    }
+
+    .ndi-background {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background: #000;
+    }
+
+    .ndi-wait {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px;
+        text-align: center;
+        color: #ffd0d0;
+        background: rgb(0 0 0 / 0.55);
+        font-size: 0.9em;
+    }
+
+    .ndi-wait.tile {
+        position: absolute;
+        inset: auto 0 0 0;
+        min-height: 0;
+        padding: 4px;
+        font-size: 0.75em;
     }
 </style>

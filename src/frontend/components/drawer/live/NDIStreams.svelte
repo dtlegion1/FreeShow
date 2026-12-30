@@ -14,7 +14,7 @@
     const receiveNDI = {
         RECEIVE_LIST: (msg) => {
             loading = false
-            if (!msg || sources.length) return
+            if (!msg) return
 
             sources = JSON.parse(msg).map(({ name, urlAddress, outputId }) => ({ name, id: urlAddress, outputId }))
         }
@@ -38,10 +38,7 @@
     </Center>
 {:else if sources.length}
     {#each sources as screen}
-        <NDIStream
-            {screen}
-            on:click={(e) => click(e.detail || e, screen)}
-        />
+        <NDIStream {screen} on:click={(e) => click(e.detail || e, screen)} />
     {/each}
 {:else}
     <Center faded>

@@ -4,6 +4,7 @@
     import OmtStream from "../../drawer/live/OMTStream.svelte"
     import VdoNinjaStream from "../../drawer/live/VDONinjaStream.svelte"
     import Camera from "../Camera.svelte"
+    import NetworkCamera from "../NetworkCamera.svelte"
     import Window from "../Window.svelte"
 
     export let media: any = null
@@ -26,6 +27,8 @@
             <BmdStream screen={{ id: media.id, name: media.name || "" }} background {mirror} {outputId} />
         {:else if media.type === "vdo"}
             <VdoNinjaStream screen={{ id: media.id, name: media.name || "" }} background {outputId} />
+        {:else if media.type === "network"}
+            <NetworkCamera id={media.id} background />
         {/if}
     </div>
 {/if}

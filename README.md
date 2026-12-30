@@ -21,6 +21,11 @@
 </p>
 <br />
 
+## EEDS Presenter notes
+
+- Live cameras and NDI sources: [docs/eeds-cameras.md](docs/eeds-cameras.md)
+- Windows x64 installer: GitHub Actions workflow **Windows installer** (artifact `eeds-presenter-windows-x64`)
+
 ## Get Started Using FreeShow
 
 [![](https://markdown-videos.vercel.app/youtube/9_1lUNcrU1w)](https://youtu.be/9_1lUNcrU1w)

@@ -114,6 +114,7 @@ export type SelectIds =
     | "blackmagic"
     | "vdo"
     | "camera"
+    | "network"
     | "microphone"
     | "player"
     | "scripture"
