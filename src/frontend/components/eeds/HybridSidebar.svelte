@@ -9,6 +9,7 @@
     import { searchSongs } from "../../eeds/songSearch"
     import { save } from "../../utils/save"
     import Media from "../drawer/media/Media.svelte"
+    import CamerasPanel from "./CamerasPanel.svelte"
     import Scripture from "../drawer/bible/Scripture.svelte"
     import { clone, keysToID } from "../helpers/array"
     import { history } from "../helpers/history"
@@ -18,7 +19,7 @@
     import SelectElem from "../system/SelectElem.svelte"
     import ShowButton from "../inputs/ShowButton.svelte"
 
-    let libraryTab: "shows" | "scripture" | "media" = "shows"
+    let libraryTab: "shows" | "scripture" | "media" | "cameras" = "shows"
     let searchValue = ""
     let bibleQuery = ""
     let scriptureSearch = ""
@@ -128,6 +129,7 @@
             <MaterialButton isActive={libraryTab === "shows"} on:click={() => (libraryTab = "shows")}>{t("songs")}</MaterialButton>
             <MaterialButton isActive={libraryTab === "scripture"} on:click={() => (libraryTab = "scripture")}>{t("bibles")}</MaterialButton>
             <MaterialButton isActive={libraryTab === "media"} on:click={() => (libraryTab = "media")}>{t("media")}</MaterialButton>
+            <MaterialButton isActive={libraryTab === "cameras"} on:click={() => (libraryTab = "cameras")}>{t("cameras")}</MaterialButton>
             <MaterialButton title={libraryTab === "shows" ? t("importSongs") : libraryTab === "scripture" ? t("importBible") : t("media")} on:click={() => (libraryTab === "shows" ? sendMain(Main.IMPORT, { channel: "videopsalm", format: { name: "VideoPsalm", extensions: ["vpc", "zip", "json"] } }) : libraryTab === "scripture" ? activePopup.set("import_scripture") : null)}>
                 <Icon id="add" white />
             </MaterialButton>
@@ -219,6 +221,10 @@
             {/if}
             <div class="bibles">
                 <Scripture active={scriptureId} bind:searchValue={scriptureSearch} />
+            </div>
+        {:else if libraryTab === "cameras"}
+            <div class="media">
+                <CamerasPanel />
             </div>
         {:else}
             <div class="media">

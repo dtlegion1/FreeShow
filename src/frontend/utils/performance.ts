@@ -317,7 +317,7 @@ export function getDemandingFeatures(ctx: DemandingContext): DemandingItem[] {
     for (const [, out] of enabledOutputs) {
         const bg = out?.out?.background
         const bgType = bg?.type
-        if ((bgType === "video" && !bg?.paused) || bgType === "camera" || bgType === "screen" || bgType === "web" || bgType === "player") liveTypes.add(bgType)
+        if ((bgType === "video" && !bg?.paused) || bgType === "camera" || bgType === "network" || bgType === "ndi" || bgType === "screen" || bgType === "web" || bgType === "player") liveTypes.add(bgType)
     }
     if ((ctx.playingVideos || []).some((v) => v && !v.paused)) liveTypes.add("video")
     for (const type of liveTypes) {

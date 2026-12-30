@@ -37,6 +37,16 @@ jobs:
               shell: pwsh
               run: Get-ChildItem -Recurse -Filter *.exe | Select-Object FullName, Length
 
+            - name: Confirm NDI native module is packaged
+              shell: pwsh
+              run: |
+                  $dll = Get-ChildItem -Recurse -Filter "Processing.NDI.Lib.x64.dll" -ErrorAction SilentlyContinue
+                  $node = Get-ChildItem -Recurse -Filter "grandiose.node" -ErrorAction SilentlyContinue
+                  if (-not $node) { Write-Error "grandiose.node was not found in the Windows package." }
+                  if (-not $dll) { Write-Warning "Processing.NDI.Lib.x64.dll was not found next to the package. Install the free NDI Runtime on eeds-live if NDI fails to start." }
+                  $node | Select-Object FullName
+                  $dll | Select-Object FullName
+
             - name: Upload installer artifact
               uses: actions/upload-artifact@v4
               with:
