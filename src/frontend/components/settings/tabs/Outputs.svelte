@@ -445,7 +445,6 @@
 />
 
 {#if currentOutput?.ndi}
-
     <InputRow>
         {#if currentOutput.invisible && !currentOutput.blackmagic}
             <MaterialPopupButton label="edit.size" value={outputLabel} name={outputLabel} icon="resize" popupId="change_output_values" />

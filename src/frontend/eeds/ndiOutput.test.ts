@@ -25,7 +25,7 @@ describe("EEDS NDI output helpers", () => {
     })
 
     it("finds the audience and stage outputs", () => {
-        const outputs = { main: audience, stage: stage } as any
+        const outputs = { main: audience, stage } as any
         expect(findAudienceOutputId(outputs)).toBe("main")
         expect(findStageOutputId(outputs)).toBe("stage")
     })

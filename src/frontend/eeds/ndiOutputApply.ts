@@ -27,8 +27,8 @@ export function applyEedsNdiSettings(settings: Partial<EedsNdiSettings> = {}): E
 
     if (next.stageEnabled && !findStageOutputId(currentOutputs)) {
         const layouts = get(stageShows)
-        const stageId = layouts.default ? "default" : Object.keys(layouts)[0] || ""
-        if (stageId) enableStageOutput({ stageOutput: stageId, name: "Stage" })
+        const stageLayoutId = layouts.default ? "default" : Object.keys(layouts)[0] || ""
+        if (stageLayoutId) enableStageOutput({ stageOutput: stageLayoutId, name: "Stage" })
         currentOutputs = get(outputs)
         audienceId = findAudienceOutputId(currentOutputs)
     }
