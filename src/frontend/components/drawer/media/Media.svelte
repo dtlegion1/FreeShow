@@ -21,6 +21,7 @@
     import VirtualList from "../VirtualList.svelte"
     import BMDStreams from "../live/BMDStreams.svelte"
     import Cameras from "../live/Cameras.svelte"
+    import NetworkCameras from "../live/NetworkCameras.svelte"
     import NDIStreams from "../live/NDIStreams.svelte"
     import OMTStreams from "../live/OMTStreams.svelte"
     import VDONinjaStreams from "../live/VDONinjaStreams.svelte"
@@ -585,6 +586,7 @@
         {:else if active === "inputs"}
             <div class="gridgap">
                 {#if inputsTab === "cameras"}
+                    <NetworkCameras on:click={({ detail }) => clickInput(detail.event, detail.camera, "network")} />
                     <Cameras on:click={({ detail }) => clickInput(detail.event, detail.cam, "camera")} />
                 {:else if inputsTab === "screens"}
                     <Screens bind:streams on:click={({ detail }) => clickInput(detail.event, detail.screen, "screen")} />
