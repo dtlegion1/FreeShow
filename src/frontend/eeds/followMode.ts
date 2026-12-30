@@ -63,15 +63,15 @@ export function restoreFollowSettings() {
 
 export function setFollowOptions(options: Partial<Pick<FollowState, "language" | "model" | "deviceId" | "autoFollow">>) {
     followState.update((state) => ({ ...state, ...options, autoFollow: options.autoFollow ?? state.autoFollow }))
-    const state = get(followState)
+    const current = get(followState)
     special.update((value) => ({
         ...value,
-        eedsFollowLanguage: state.language,
-        eedsFollowModel: state.model,
-        eedsFollowDevice: state.deviceId,
-        eedsFollowAuto: state.autoFollow
+        eedsFollowLanguage: current.language,
+        eedsFollowModel: current.model,
+        eedsFollowDevice: current.deviceId,
+        eedsFollowAuto: current.autoFollow
     }))
-    sendMain(Main.EEDS_FOLLOW_CONFIG, { language: whisperLanguageForFollow(state.language).code || state.language, model: state.model })
+    sendMain(Main.EEDS_FOLLOW_CONFIG, { language: whisperLanguageForFollow(current.language).code || current.language, model: current.model })
 }
 
 export async function listFollowInputs(): Promise<{ id: string; label: string }[]> {
@@ -85,18 +85,18 @@ export async function startFollowListen() {
     followState.update((state) => ({ ...state, status: "starting", error: "" }))
     ensureListener()
 
-    const state = get(followState)
-    await requestMain(Main.EEDS_FOLLOW_START, { language: whisperLanguageForFollow(state.language).code || state.language, model: state.model })
+    const current = get(followState)
+    await requestMain(Main.EEDS_FOLLOW_START, { language: whisperLanguageForFollow(current.language).code || current.language, model: current.model })
 
     try {
-        await startAudioCapture(state.deviceId)
-        followState.update((current) => ({ ...current, status: "listening" }))
+        await startAudioCapture(current.deviceId)
+        followState.update((state) => ({ ...state, status: "listening" }))
     } catch (err: any) {
-        followState.update((current) => ({ ...current, status: "error", error: err?.message || "Could not open the audio input" }))
+        followState.update((state) => ({ ...state, status: "error", error: err?.message || "Could not open the audio input" }))
     }
 }
 
-export async function stopFollowListen() {
+export function stopFollowListen() {
     stopAudioCapture()
     sendMain(Main.EEDS_FOLLOW_STOP)
     followState.update((state) => ({ ...state, status: "idle", sidecarConnected: false }))
@@ -262,7 +262,7 @@ async function startAudioCapture(deviceId: string) {
 function stopAudioCapture() {
     processor?.disconnect()
     processor = null
-    audioContext?.close().catch(() => {})
+    audioContext?.close().catch(() => undefined)
     audioContext = null
     mediaStream?.getTracks().forEach((track) => track.stop())
     mediaStream = null

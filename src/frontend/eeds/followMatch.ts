@@ -70,8 +70,7 @@ export function scoreLyricMatch(transcript: string, slideText: string): number {
     return Math.max(dice, coverage * 0.92)
 }
 
-const SPOKEN_BIBLE =
-    /(?:^|\b)((?:[1-3]\s*)?[\p{L}.]+)\s*(?:chapter|chapitre|chapit|chap\.?)?\s*(\d{1,3})\s*(?::|verse|verset|vese|vèse|v\.?)?\s*(\d{1,3})\b/iu
+const SPOKEN_BIBLE = /(?:^|\b)((?:[1-3]\s*)?[\p{L}.]+)\s*(?:chapter|chapitre|chapit|chap\.?)?\s*(\d{1,3})\s*(?::|verse|verset|vese|vèse|v\.?)?\s*(\d{1,3})\b/iu
 
 export function parseSpokenBibleReference(transcript: string): string | null {
     const text = (transcript || "").trim()

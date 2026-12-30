@@ -54,12 +54,12 @@ A **Test phrase** box can exercise matching without a microphone.
 
 If the FreeShow local API is enabled (default WebSocket `5505` / REST `5506`):
 
-| Action | Purpose |
-| --- | --- |
+| Action             | Purpose                                                          |
+| ------------------ | ---------------------------------------------------------------- |
 | `get_follow_state` | Listening state, transcript, suggestion, confidence, auto-follow |
-| `follow_approve` | Send the current suggestion live |
-| `follow_undo` | Restore the previous live slide |
-| `follow_set_mode` | `{ "value": "suggest" }` or `{ "value": "auto" }` |
+| `follow_approve`   | Send the current suggestion live                                 |
+| `follow_undo`      | Restore the previous live slide                                  |
+| `follow_set_mode`  | `{ "value": "suggest" }` or `{ "value": "auto" }`                |
 
 This stays inside EEDS Presenter. The separate `EEDS-AI-Operator` gateway is not required.
 
