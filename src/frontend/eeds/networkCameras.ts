@@ -5,6 +5,7 @@ export type NetworkCamera = {
     name: string
     url: string
     fallbackUrl: string
+    previewUrl: string
     rtspUrl: string
     username: string
     password: string
@@ -14,9 +15,18 @@ export type NetworkCamera = {
 
 export type StreamKind = "whep" | "hls" | "http" | "rtsp" | "unknown"
 
+export type CameraConnectionSettings = {
+    keepCamerasConnected: boolean
+    prewarmCameraIds: string[] | null
+}
+
 export const EEDS_MEDIAMTX_HOST = "192.168.1.148"
-export const NETWORK_CAMERA_RETRY_MS = 4000
-export const NETWORK_CAMERA_CONNECT_TIMEOUT_MS = 8000
+export const NETWORK_CAMERA_CONNECT_TIMEOUT_MS = 3500
+export const WHEP_HTTP_TIMEOUT_MS = 3000
+export const WHEP_ICE_GATHER_MS = 250
+export const CAMERA_RECONNECT_BASE_MS = 300
+export const CAMERA_RECONNECT_MAX_MS = 4000
+export const DEFAULT_KEEP_CAMERAS_CONNECTED = true
 
 export const DEFAULT_NETWORK_CAMERAS: NetworkCamera[] = [
     {
@@ -24,6 +34,7 @@ export const DEFAULT_NETWORK_CAMERAS: NetworkCamera[] = [
         name: "PTZ 1 — Stage",
         url: `http://${EEDS_MEDIAMTX_HOST}:8889/ptz1/whep`,
         fallbackUrl: `http://${EEDS_MEDIAMTX_HOST}:8888/ptz1/index.m3u8`,
+        previewUrl: "",
         rtspUrl: "rtsp://192.168.1.152:554/live/av1",
         username: "",
         password: "",
@@ -35,6 +46,7 @@ export const DEFAULT_NETWORK_CAMERAS: NetworkCamera[] = [
         name: "PTZ 2 — Band",
         url: `http://${EEDS_MEDIAMTX_HOST}:8889/ptz2/whep`,
         fallbackUrl: `http://${EEDS_MEDIAMTX_HOST}:8888/ptz2/index.m3u8`,
+        previewUrl: "",
         rtspUrl: "rtsp://192.168.1.123:554/live/av1",
         username: "",
         password: "",
@@ -46,6 +58,7 @@ export const DEFAULT_NETWORK_CAMERAS: NetworkCamera[] = [
         name: "PTZ 3 — Congregation",
         url: `http://${EEDS_MEDIAMTX_HOST}:8889/ptz3/whep`,
         fallbackUrl: `http://${EEDS_MEDIAMTX_HOST}:8888/ptz3/index.m3u8`,
+        previewUrl: "",
         rtspUrl: "rtsp://192.168.1.253:554/live/av0",
         username: "",
         password: "",
@@ -64,6 +77,7 @@ export function emptyNetworkCamera(): NetworkCamera {
         name: "Network camera",
         url: "",
         fallbackUrl: "",
+        previewUrl: "",
         rtspUrl: "",
         username: "",
         password: "",
@@ -131,6 +145,7 @@ export function normalizeNetworkCamera(input: Partial<NetworkCamera> | null | un
         name,
         url,
         fallbackUrl,
+        previewUrl: String(input.previewUrl || "").trim(),
         rtspUrl: String(input.rtspUrl || "").trim(),
         username: String(input.username || ""),
         password: String(input.password || ""),
@@ -152,10 +167,41 @@ export function findNetworkCamera(cameras: NetworkCamera[], id: string): Network
     return cameras.find((camera) => camera.id === id)
 }
 
-export function playableCameraUrls(camera: NetworkCamera): { primary: string; fallback: string; kind: StreamKind } {
-    const primary = applyUrlCredentials(camera.url, camera.username, camera.password)
-    const fallback = applyUrlCredentials(camera.fallbackUrl || deriveHlsFallbackUrl(camera.url), camera.username, camera.password)
-    return { primary, fallback, kind: classifyStreamUrl(camera.url || camera.fallbackUrl) }
+export function playableCameraUrls(camera: NetworkCamera, quality: "full" | "preview" = "full"): { primary: string; fallback: string; kind: StreamKind } {
+    const preview = quality === "preview" ? String(camera.previewUrl || "").trim() : ""
+    const source = preview || camera.url
+    const primary = applyUrlCredentials(source, camera.username, camera.password)
+    const fallbackSource = preview ? deriveHlsFallbackUrl(preview) || camera.fallbackUrl : camera.fallbackUrl || deriveHlsFallbackUrl(camera.url)
+    const fallback = applyUrlCredentials(fallbackSource, camera.username, camera.password)
+    return { primary, fallback, kind: classifyStreamUrl(source || camera.fallbackUrl) }
+}
+
+export function cameraReconnectDelay(attempt: number): number {
+    const step = Math.max(0, Math.floor(attempt))
+    return Math.min(CAMERA_RECONNECT_MAX_MS, CAMERA_RECONNECT_BASE_MS * 2 ** step)
+}
+
+export function readCameraConnectionSettings(stored: any): CameraConnectionSettings {
+    return {
+        keepCamerasConnected: stored?.eedsKeepCamerasConnected !== false,
+        prewarmCameraIds: Array.isArray(stored?.eedsPrewarmCameraIds) ? stored.eedsPrewarmCameraIds.map((id: unknown) => String(id || "")).filter(Boolean) : null
+    }
+}
+
+export function camerasToPrewarm(cameras: NetworkCamera[], settings: CameraConnectionSettings = { keepCamerasConnected: DEFAULT_KEEP_CAMERAS_CONNECTED, prewarmCameraIds: null }): NetworkCamera[] {
+    if (!settings.keepCamerasConnected) return []
+    const enabled = enabledNetworkCameras(cameras)
+    if (!settings.prewarmCameraIds) return enabled
+    const allow = new Set(settings.prewarmCameraIds)
+    return enabled.filter((camera) => allow.has(camera.id))
+}
+
+export function cameraPrefersPreviewUrl(camera: NetworkCamera | undefined, preview: boolean): boolean {
+    return !!preview && !!String(camera?.previewUrl || "").trim()
+}
+
+export function cameraSessionKey(cameraId: string, quality: "full" | "preview" = "full"): string {
+    return quality === "preview" ? `${cameraId}::preview` : cameraId
 }
 
 export function looksLikeNdiHx(name: string): boolean {

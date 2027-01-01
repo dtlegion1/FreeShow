@@ -117,7 +117,11 @@ const STRINGS: { [locale: string]: { [key: string]: string } } = {
         cameraFit: "Fill mode",
         cameraRemove: "Remove camera",
         cameraAdd: "Add camera",
-        cameraNdiHint: "NDI sources, including OBS powerpoint  OBS and NDI|HX cameras, are discovered automatically on the Cameras tab."
+        cameraNdiHint: "NDI sources, including OBS powerpoint  OBS and NDI|HX cameras, are discovered automatically on the Cameras tab.",
+        cameraKeepConnected: "Keep cameras connected",
+        cameraKeepConnectedHint: "Keeps muted background connections open so a camera appears immediately when you click it. Turn this off, or keep only selected cameras connected, if the presentation PC is busy decoding three 1080p streams.",
+        cameraKeepThisConnected: "Keep this camera connected",
+        cameraPreviewUrl: "Lower-res preview URL (optional)"
     },
     fr_FR: {
         brand: "EEDS Presenter",
@@ -235,7 +239,11 @@ const STRINGS: { [locale: string]: { [key: string]: string } } = {
         cameraFit: "Mode d'affichage",
         cameraRemove: "Retirer la caméra",
         cameraAdd: "Ajouter une caméra",
-        cameraNdiHint: "Les sources NDI, y compris OBS powerpoint  OBS et les caméras NDI|HX, sont détectées automatiquement dans l'onglet Caméras."
+        cameraNdiHint: "Les sources NDI, y compris OBS powerpoint  OBS et les caméras NDI|HX, sont détectées automatiquement dans l'onglet Caméras.",
+        cameraKeepConnected: "Garder les caméras connectées",
+        cameraKeepConnectedHint: "Garde des connexions muettes en arrière-plan pour qu'une caméra s'affiche tout de suite. Désactivez cette option, ou ne gardez que certaines caméras, si le PC de présentation peine à décoder trois flux 1080p.",
+        cameraKeepThisConnected: "Garder cette caméra connectée",
+        cameraPreviewUrl: "URL d'aperçu basse résolution (optionnel)"
     },
     ht: {
         brand: "EEDS Presenter",
@@ -353,7 +361,11 @@ const STRINGS: { [locale: string]: { [key: string]: string } } = {
         cameraFit: "Mòd ranpli",
         cameraRemove: "Retire kamera",
         cameraAdd: "Ajoute kamera",
-        cameraNdiHint: "Sous NDI, tankou OBS powerpoint  OBS ak kamera NDI|HX, dekouvri otomatikman nan onglet Kamera."
+        cameraNdiHint: "Sous NDI, tankou OBS powerpoint  OBS ak kamera NDI|HX, dekouvri otomatikman nan onglet Kamera.",
+        cameraKeepConnected: "Kenbe kamera yo konekte",
+        cameraKeepConnectedHint: "Kenbe koneksyon silansye nan background pou kamera a parèt touswit lè ou klike. Fèmen opsyon sa, oswa kenbe sèlman kèk kamera, si PC prezantasyon an ap dekode twa flux 1080p.",
+        cameraKeepThisConnected: "Kenbe kamera sa a konekte",
+        cameraPreviewUrl: "URL aperçu rezolisyon ba (opsyonèl)"
     }
 }
 

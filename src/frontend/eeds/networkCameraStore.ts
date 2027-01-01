@@ -1,6 +1,6 @@
 import { get } from "svelte/store"
 import { media, special } from "../stores"
-import { DEFAULT_NETWORK_CAMERAS, emptyNetworkCamera, findNetworkCamera, normalizeNetworkCamera, readNetworkCameras, type NetworkCamera } from "./networkCameras"
+import { DEFAULT_NETWORK_CAMERAS, emptyNetworkCamera, findNetworkCamera, normalizeNetworkCamera, readCameraConnectionSettings, readNetworkCameras, type CameraConnectionSettings, type NetworkCamera } from "./networkCameras"
 
 export function getNetworkCameras(): NetworkCamera[] {
     return readNetworkCameras(get(special))
@@ -41,4 +41,22 @@ export function applyCameraFit(camera: NetworkCamera): void {
 
 export function cameraById(id: string): NetworkCamera | undefined {
     return findNetworkCamera(getNetworkCameras(), id)
+}
+
+export function getCameraConnectionSettings(): CameraConnectionSettings {
+    return readCameraConnectionSettings(get(special))
+}
+
+export function saveCameraConnectionSettings(partial: Partial<CameraConnectionSettings>): CameraConnectionSettings {
+    const current = getCameraConnectionSettings()
+    const next: CameraConnectionSettings = {
+        keepCamerasConnected: partial.keepCamerasConnected ?? current.keepCamerasConnected,
+        prewarmCameraIds: partial.prewarmCameraIds === undefined ? current.prewarmCameraIds : partial.prewarmCameraIds
+    }
+    special.update((value) => ({
+        ...value,
+        eedsKeepCamerasConnected: next.keepCamerasConnected,
+        eedsPrewarmCameraIds: next.prewarmCameraIds
+    }))
+    return next
 }
