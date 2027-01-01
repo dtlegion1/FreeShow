@@ -7,7 +7,7 @@ Electron cannot play RTSP. The three FoMaKo PTZ cameras are restreamed by MediaM
 ## Operate
 
 1. Open the **Cameras** tab in the left library.
-2. Click **PTZ 1**, **PTZ 2**, or **PTZ 3** to send that camera to the projector.
+2. Click **PTZ 1**, **PTZ 2**, or **PTZ 3** to send that camera to the projector. With **Keep cameras connected** on, the picture should appear immediately.
 3. Click an **NDI** tile, such as **EEDSPC (powerpoint  OBS)** or **NDI_HX (NDI-26040)**, to send that source instead.
 4. Send a song or Bible slide as usual. The text overlays the live background.
 5. Use **Clear media** to take the camera off the projector. Use **Cover** or **Contain** to fill the screen or show the whole frame.
@@ -21,10 +21,19 @@ USB cameras already attached to `eeds-live` still appear under **USB cameras**.
 
 - Name
 - WebRTC / playable URL (WHEP preferred)
+- Optional lower-res preview URL
 - HLS fallback URL
 - Optional RTSP URL, stored for reference only
 - Optional username and password
 - Cover or contain
+- **Keep cameras connected** (default on)
+- **Keep this camera connected** for each camera (default on)
+
+Presenter uses WebRTC/WHEP first on the church LAN. It does not wait for ICE gathering to finish and does not use an external STUN server. HLS is only the fallback if WHEP fails.
+
+With **Keep cameras connected** on, Presenter holds muted background connections to the selected cameras in both the operator window and the projector window. Clicking **PTZ 1**, **PTZ 2**, or **PTZ 3** then reuses that stream instead of opening a new one. If a stream drops, Presenter reconnects with a short backoff and keeps showing the last frame.
+
+Three 1080p decodes can load the presentation PC. Uncheck **Keep this camera connected** for cameras you rarely send live, or add a lower-res preview URL if MediaMTX publishes one.
 
 Defaults point at MediaMTX on `192.168.1.148`:
 

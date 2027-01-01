@@ -1,8 +1,7 @@
 <script lang="ts">
     import { createEventDispatcher, onDestroy } from "svelte"
-    import { basicAuthHeader, classifyStreamUrl, findNetworkCamera, NETWORK_CAMERA_RETRY_MS, playableCameraUrls, readNetworkCameras } from "../../eeds/networkCameras"
-    import { startHlsPlayback, type HlsSession } from "../../eeds/hlsPlayer"
-    import { startWhepPlayback, type WhepSession } from "../../eeds/whepPlayer"
+    import { attachCameraSession, bindVideoToSession, detachCameraSession, subscribeCameraSession, type CameraSessionSnapshot } from "../../eeds/cameraSession"
+    import { findNetworkCamera, readNetworkCameras } from "../../eeds/networkCameras"
     import { language, media, special } from "../../stores"
     import { eedsText } from "../../eeds/i18n"
     import { getMediaStyle } from "../helpers/media"
@@ -14,15 +13,9 @@
     export let background = false
 
     let videoElem: HTMLVideoElement | undefined
-    let status: "connecting" | "live" | "offline" | "rtsp" = "connecting"
-    let usingFallback = false
-    let retryTimer: ReturnType<typeof setTimeout> | null = null
-    let abort: AbortController | null = null
-    let whep: WhepSession | null = null
-    let hls: HlsSession | null = null
-    let destroyed = false
-    let currentKey = ""
-    let connectGen = 0
+    let snapshot: CameraSessionSnapshot = { id: "", key: "", status: "connecting", stream: null, lastFrame: "", usingFallback: false }
+    let attachedId = ""
+    let unsubscribe: (() => void) | null = null
     const dispatch = createEventDispatcher()
     let announced = false
 
@@ -37,117 +30,37 @@
     $: mediaStyle = getMediaStyle($media[id], undefined)
     $: fit = camera?.fit || mediaStyle.fit || "cover"
     $: videoStyle = `object-fit: ${fit};filter: ${mediaStyle.filter};transform: scale(${mediaStyle.flipped ? "-1" : "1"}, ${mediaStyle.flippedY ? "-1" : "1"});`
+    $: status = snapshot.status === "idle" ? "connecting" : snapshot.status
+    $: lastFrame = snapshot.lastFrame
+    $: usingFallback = snapshot.usingFallback
+    $: if (snapshot.status === "live" || snapshot.status === "offline" || snapshot.status === "rtsp") announce()
+    $: if (videoElem && snapshot) bindVideoToSession(videoElem, snapshot)
 
-    $: connectKey = camera ? `${camera.id}|${camera.url}|${camera.fallbackUrl}|${camera.username}|${camera.password}|${camera.enabled}` : id
-    $: if (videoElem && connectKey && connectKey !== currentKey) {
-        currentKey = connectKey
-        void connect()
-    }
-
-    async function connect() {
-        stopPlayback()
-        if (destroyed || !videoElem) return
-        if (!camera || camera.enabled === false) {
-            status = "offline"
-            announce()
-            scheduleRetry()
-            return
-        }
-
-        const urls = playableCameraUrls(camera)
-        if (urls.kind === "rtsp" || classifyStreamUrl(camera.url) === "rtsp") {
-            status = "rtsp"
-            announce()
-            return
-        }
-        if (!urls.primary && !urls.fallback) {
-            status = "offline"
-            scheduleRetry()
-            return
-        }
-
-        status = "connecting"
-        usingFallback = false
-        abort = new AbortController()
-        const gen = ++connectGen
-        const authorization = basicAuthHeader(camera.username, camera.password)
-        let watchdog: ReturnType<typeof setTimeout> | null = null
-        const deadline = new Promise<never>((_, reject) => {
-            watchdog = setTimeout(() => {
-                abort?.abort()
-                reject(new Error("Camera timed out"))
-            }, 20000)
+    $: if (videoElem && id && id !== attachedId) {
+        release()
+        attachedId = id
+        unsubscribe = subscribeCameraSession(id, preview, (next) => {
+            snapshot = next
         })
-
-        try {
-            const playback = playCamera(urls, authorization, abort.signal)
-            void playback.catch(() => undefined)
-            await Promise.race([playback, deadline])
-            if (destroyed || gen !== connectGen) return
-            if (watchdog) clearTimeout(watchdog)
-            status = "live"
-            announce()
-        } catch {
-            if (watchdog) clearTimeout(watchdog)
-            if (destroyed || gen !== connectGen) return
-            status = "offline"
-            announce()
-            scheduleRetry()
-        }
+        snapshot = attachCameraSession(id, videoElem, preview)
     }
 
-    async function playCamera(urls: { primary: string; fallback: string }, authorization: string, signal: AbortSignal) {
-        if (!videoElem) throw new Error("Camera view is not ready")
-        try {
-            if (urls.primary && classifyStreamUrl(urls.primary) !== "hls") {
-                whep = await startWhepPlayback(videoElem, urls.primary, { authorization, signal })
-                return
-            }
-            if (urls.primary) {
-                hls = await startHlsPlayback(videoElem, urls.primary, { authorization, signal })
-                usingFallback = true
-                return
-            }
-            throw new Error("No WebRTC URL")
-        } catch (err) {
-            if (!urls.fallback || urls.fallback === urls.primary || signal.aborted) throw err
-            usingFallback = true
-            hls = await startHlsPlayback(videoElem, urls.fallback, { authorization, signal })
-        }
-    }
-
-    function scheduleRetry() {
-        if (retryTimer) clearTimeout(retryTimer)
-        retryTimer = setTimeout(() => {
-            retryTimer = null
-            if (!destroyed) void connect()
-        }, NETWORK_CAMERA_RETRY_MS)
-    }
-
-    function stopPlayback() {
-        connectGen++
-        if (retryTimer) {
-            clearTimeout(retryTimer)
-            retryTimer = null
-        }
-        abort?.abort()
-        abort = null
-        void whep?.close()
-        whep = null
-        hls?.close()
-        hls = null
-        if (videoElem) {
-            videoElem.srcObject = null
-        }
+    function release() {
+        unsubscribe?.()
+        unsubscribe = null
+        if (attachedId) detachCameraSession(attachedId, videoElem, preview)
+        attachedId = ""
     }
 
     onDestroy(() => {
-        destroyed = true
-        stopPlayback()
+        release()
     })
 </script>
 
 <div class="network-camera" class:preview class:background data-camera={id} data-status={status}>
+    {#if lastFrame && status !== "live"}
+        <img class="poster" src={lastFrame} alt="" style={videoStyle} />
+    {/if}
     <video bind:this={videoElem} autoplay playsinline muted style={videoStyle}></video>
     {#if status !== "live"}
         <div class="status">
@@ -172,22 +85,26 @@
         background: #000;
         overflow: hidden;
     }
-    video {
+    video,
+    .poster {
         width: 100%;
         height: 100%;
         object-fit: cover;
         background: #000;
     }
-    .preview video {
+    .poster {
+        position: absolute;
+        inset: 0;
+    }
+    .preview video,
+    .preview .poster {
         aspect-ratio: 16 / 9;
     }
     .status {
         position: absolute;
-        inset: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 8px;
+        inset-inline: 0;
+        bottom: 0;
+        padding: 6px 8px;
         text-align: center;
         color: #ffd0d0;
         background: rgb(0 0 0 / 0.55);

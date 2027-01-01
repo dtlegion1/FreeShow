@@ -23,6 +23,7 @@
     import { focusArea, logerror, mainClick, toggleRemoteStream } from "./utils/common"
     import { keydown } from "./utils/shortcuts"
     import { startup } from "./utils/startup"
+    import { startNetworkCameraSessions } from "./eeds/cameraSession"
 
     startup()
 
@@ -56,6 +57,7 @@
     $: globalStyle = `${isWindows ? "height: calc(100% - 25px);" : ""}${secondaryContrast}${blending}`
 
     let ready = false
+    $: if ($loaded || $currentWindow === "output" || $currentWindow === "media") startNetworkCameraSessions()
     $: if ($loaded) hasLoaded()
     function hasLoaded() {
         setTimeout(() => {
