@@ -1,0 +1,19 @@
+Bundled offline Bibles for EEDS Presenter
+
+eeds-lsg.fsb
+  Louis Segond 1910 (French). Public domain (Domaine Public).
+  Converted from the church VideoPsalm export for offline use.
+
+eeds-kjv.fsb
+  King James Version (English). Public domain outside the United Kingdom.
+  In the UK the KJV is under Crown copyright. Converted from the church
+  VideoPsalm export for offline use.
+
+eeds-hc.fsb
+  Bib La, Haitian Creole Bible 1985. Public domain.
+  Published without copyright notice in 1985 and without subsequent
+  registration within 5 years. Source: eBible.org
+  https://ebible.org/hat/copyright.htm
+  https://ebible.org/Scriptures/hat_usfm.zip
+
+Not bundled: NKJV, MKJ, or any other copyrighted translation.

@@ -114,10 +114,13 @@
             loaded = true
         } else {
             if (timeout) clearTimeout(timeout)
-            timeout = setTimeout(() => {
-                const batch = lazyLoader === 0 ? 4 : Math.min(32, lazyLoader * 2)
-                lazyLoader += batch
-            }, lazyLoader === 0 ? 60 : 30)
+            timeout = setTimeout(
+                () => {
+                    const batch = lazyLoader === 0 ? 4 : Math.min(32, lazyLoader * 2)
+                    lazyLoader += batch
+                },
+                lazyLoader === 0 ? 60 : 30
+            )
         }
     }
 
@@ -139,7 +142,7 @@
         // only show relevant default templates (with the correct count)
         const keepId = "scripture" + countId
         const keepIdLT = "scriptureLT" + countId
-        const toRemove = ["scripture", "scripture_2", "scripture_3", "scripture_4", "scriptureLT", "scriptureLT_2"].filter((a) => a !== keepId && a !== keepIdLT)
+        const toRemove = ["scripture", "scripture_2", "scripture_3", "scripture_4", "scriptureLT", "scriptureLT_2", "eeds_scripture_1", "eeds_scripture_2", "eeds_scripture_3"].filter((a) => a !== keepId && a !== keepIdLT && a !== `eeds_scripture_${count}`)
         templates = templates.filter((a) => !toRemove.includes(a.id))
 
         return templates

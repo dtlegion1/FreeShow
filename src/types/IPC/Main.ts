@@ -216,7 +216,8 @@ export enum Main {
     EEDS_FOLLOW_STOP = "EEDS_FOLLOW_STOP",
     EEDS_FOLLOW_AUDIO = "EEDS_FOLLOW_AUDIO",
     EEDS_FOLLOW_CONFIG = "EEDS_FOLLOW_CONFIG",
-    EEDS_FOLLOW_SIMULATE = "EEDS_FOLLOW_SIMULATE"
+    EEDS_FOLLOW_SIMULATE = "EEDS_FOLLOW_SIMULATE",
+    EEDS_BIBLES_SETUP = "EEDS_BIBLES_SETUP"
 }
 
 export interface MainSendPayloads {
@@ -346,6 +347,7 @@ export interface MainSendPayloads {
     [Main.EEDS_FOLLOW_AUDIO]: { buffer: Uint8Array }
     [Main.EEDS_FOLLOW_CONFIG]: { language?: string; model?: string }
     [Main.EEDS_FOLLOW_SIMULATE]: { text: string }
+    [Main.EEDS_BIBLES_SETUP]: void
 }
 
 export interface MainReturnPayloads {
@@ -469,6 +471,7 @@ export interface MainReturnPayloads {
     [Main.EEDS_WS_DISCONNECT]: { disconnected: boolean }
     [Main.EEDS_FOLLOW_START]: { running: boolean; connected: boolean; spawned: boolean; error?: string; model?: string }
     [Main.EEDS_FOLLOW_STOP]: { running: boolean; connected: boolean; spawned: boolean }
+    [Main.EEDS_BIBLES_SETUP]: { files: { id: string; name: string; path: string; content: string; source: "bundled" | "videopsalm" | "local"; kind: "fsb" | "json" }[]; backupPath: string; videopsalmFolder: string }
 }
 
 ///////////

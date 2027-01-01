@@ -3,7 +3,8 @@
     import { Main } from "../../../types/IPC/Main"
     import { sendMain } from "../../IPC/main"
     import { activePopup, activeProject, categories, drawerTabsData, language, projects, projectView, scriptures, shows, sortedShowsList, textCache } from "../../stores"
-    import { addShowToService, applyBilingualBible, EEDS_BILINGUAL_COLLECTION_ID, sendBibleLive, sendShowLive } from "../../eeds/actions"
+    import { addShowToService, sendBibleLive, sendShowLive } from "../../eeds/actions"
+    import { ensureMultilingualOutput } from "../../eeds/multilingualApply"
     import { eedsText } from "../../eeds/i18n"
     import { expandBibleReference, looksLikeBibleReference } from "../../eeds/bibleLookup"
     import { searchSongs } from "../../eeds/songSearch"
@@ -24,7 +25,6 @@
     let bibleQuery = ""
     let scriptureSearch = ""
     let songbookId = ""
-    let secondBibleId = ""
     let bibleError = ""
     let expanded: { [key: string]: boolean } = {}
     let split = 42
@@ -45,7 +45,6 @@
         .sort((a, b) => a.name.localeCompare(b.name))
     $: unlabeled = searchedShows.filter((show) => !show.category || !$categories[show.category])
     $: scriptureId = $drawerTabsData.scripture?.activeSubTab || Object.keys($scriptures)[0] || null
-    $: bibleList = keysToID($scriptures).filter((bible) => !bible.collection)
     $: mediaTab = $drawerTabsData.media?.activeSubTab || null
     $: primaryBibleId = (scriptureId && $scriptures[scriptureId]?.collection?.versions?.[0]) || scriptureId
 
@@ -92,9 +91,8 @@
     async function lookupBible() {
         bibleError = ""
         if (!bibleQuery.trim()) return
-        applyBilingualBible(primaryBibleId || "", secondBibleId)
-        const lookupId = secondBibleId ? EEDS_BILINGUAL_COLLECTION_ID : primaryBibleId || ""
-        const ok = await sendBibleLive(bibleQuery, lookupId)
+        ensureMultilingualOutput()
+        const ok = await sendBibleLive(bibleQuery, primaryBibleId || "")
         if (!ok) bibleError = bibleQuery
     }
 </script>
@@ -203,19 +201,6 @@
                 />
                 <button class="mini live" on:click={() => lookupBible()}>{t("sendLive")}</button>
             </div>
-            {#if bibleList.length > 1}
-                <div class="filter">
-                    <label>
-                        {t("secondBible")}
-                        <select bind:value={secondBibleId} on:change={() => applyBilingualBible(primaryBibleId || "", secondBibleId)}>
-                            <option value="">{t("none")}</option>
-                            {#each bibleList as bible}
-                                <option value={bible.id}>{bible.customName || bible.name}</option>
-                            {/each}
-                        </select>
-                    </label>
-                </div>
-            {/if}
             {#if bibleError}
                 <div class="error">{bibleError}</div>
             {/if}

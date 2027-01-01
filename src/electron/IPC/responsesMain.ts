@@ -10,6 +10,7 @@ import { Main } from "../../types/IPC/Main"
 import { ToMain } from "../../types/IPC/ToMain"
 import type { ErrorLog, LyricSearchResult, OS } from "../../types/Main"
 import { eedsHttpRequest, eedsWsConnect, eedsWsDisconnect } from "../eeds/liveListen"
+import { collectEedsBibleFiles } from "../eeds/bibles"
 import { configureFollowSidecar, sendFollowAudio, simulateFollowTranscript, startFollowSidecar, stopFollowSidecar } from "../eeds/followSidecar"
 import { completeLLM, fetchProviderModels } from "../ai/llm/llmProviders"
 import { setAiKey } from "../ai/setup/aiKeys"
@@ -318,7 +319,8 @@ export const mainResponses: MainResponses = {
     [Main.EEDS_FOLLOW_STOP]: () => stopFollowSidecar(),
     [Main.EEDS_FOLLOW_AUDIO]: (data) => sendFollowAudio(data.buffer),
     [Main.EEDS_FOLLOW_CONFIG]: (data) => configureFollowSidecar(data || {}),
-    [Main.EEDS_FOLLOW_SIMULATE]: (data) => simulateFollowTranscript(data.text)
+    [Main.EEDS_FOLLOW_SIMULATE]: (data) => simulateFollowTranscript(data.text),
+    [Main.EEDS_BIBLES_SETUP]: () => collectEedsBibleFiles()
 }
 
 /// ///////

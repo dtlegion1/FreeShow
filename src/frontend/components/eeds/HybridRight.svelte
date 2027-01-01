@@ -13,6 +13,18 @@
     import LiveListenPanel from "./LiveListenPanel.svelte"
     import NextSlidePreview from "./NextSlidePreview.svelte"
     import { OutputHelper } from "../helpers/OutputHelper"
+    import { advanceMultilingualLiveSlide } from "../drawer/bible/scripture"
+    import { outputIsScripture } from "../drawer/bible/scripture"
+    import { triggerFunction } from "../../utils/common"
+
+    function go(next: boolean) {
+        if (outputIsScripture() && advanceMultilingualLiveSlide(next)) return
+        if (outputIsScripture()) {
+            triggerFunction(next ? "scripture_next" : "scripture_previous")
+            return
+        }
+        OutputHelper.advanceOutputs(next ? "next" : "previous")
+    }
 
     let tab: "timers" | "audio" | "props" | "macros" | "listen" | "follow" = "timers"
     $: audioTab = $drawerTabsData.audio?.activeSubTab || null
@@ -28,8 +40,8 @@
     <NextSlidePreview />
 
     <div class="live-controls" data-testid="eeds-live-controls">
-        <MaterialButton disabled={$outLocked} title={t("previous")} on:click={() => OutputHelper.advanceOutputs("previous")}>{t("previous")}</MaterialButton>
-        <MaterialButton disabled={$outLocked} title={t("next")} on:click={() => OutputHelper.advanceOutputs("next")}>{t("next")}</MaterialButton>
+        <MaterialButton disabled={$outLocked} title={t("previous")} on:click={() => go(false)}>{t("previous")}</MaterialButton>
+        <MaterialButton disabled={$outLocked} title={t("next")} on:click={() => go(true)}>{t("next")}</MaterialButton>
         <MaterialButton disabled={$outLocked} title={t("clearText")} on:click={clearText} red>{t("clearTextShort")}</MaterialButton>
         <MaterialButton disabled={$outLocked} title={t("clearMedia")} on:click={clearMedia} red>{t("clearMediaShort")}</MaterialButton>
         <MaterialButton disabled={$outLocked} title={t("logo")} on:click={showLogo}>{t("logo")}</MaterialButton>

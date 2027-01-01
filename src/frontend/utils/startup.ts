@@ -20,6 +20,7 @@ import { renderSignatureHook } from "./renderSignature"
 import { destroy, receive, send, setBeforeOutputSend } from "./request"
 import { save, unsavedUpdater } from "./save"
 import { initImeGuards } from "./shortcuts"
+import { setupEedsBibles } from "../eeds/setupBibles"
 
 let initialized = false
 let startupProfile = ""
@@ -68,6 +69,8 @@ async function startupMain() {
     getStoredData()
 
     await waitForStore(loaded, (v) => !!v, 8000)
+
+    await setupEedsBibles()
 
     if (startupProfile) openProfileByName(startupProfile)
     else autoOpenLastUsedProfile()
