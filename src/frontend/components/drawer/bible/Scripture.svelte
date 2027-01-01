@@ -22,7 +22,8 @@
     import TextInput from "../../inputs/TextInput.svelte"
     import Loader from "../../main/Loader.svelte"
     import Center from "../../system/Center.svelte"
-    import { createScriptureShow, formatBibleText, getShortBibleName, getVerseIdParts, getVersePartLetter, joinRange, loadJsonBible, moveSelection, outputIsScripture, playScripture, sanitizeVerseText, scriptureRangeSelect, sortScriptureSelection, splitText, swapPreviewBible } from "./scripture"
+    import { advanceMultilingualLiveSlide, createScriptureShow, formatBibleText, getShortBibleName, getVerseIdParts, getVersePartLetter, joinRange, loadJsonBible, moveSelection, outputIsScripture, playScripture, sanitizeVerseText, scriptureRangeSelect, sortScriptureSelection, splitText, swapPreviewBible } from "./scripture"
+    import LanguagesPicker from "../../eeds/LanguagesPicker.svelte"
 
     export let active: string | null
     export let searchValue: string
@@ -942,6 +943,7 @@
     $: if ($activeTriggerFunction === "scripture_previous") _moveSelection(true)
     async function _moveSelection(moveLeft: boolean) {
         if (!activeReference.book) return
+        if (isActiveInOutput && advanceMultilingualLiveSlide(!moveLeft)) return
 
         // WIP this seems like duplicated code
         // most of the time the code underneath is never run I think, but it's the main code
@@ -1046,6 +1048,7 @@
 <svelte:window on:keydown={keydown} on:mouseup={mouseup} />
 
 <div class="scroll" style="flex: 1;overflow-y: auto;">
+    <LanguagesPicker compact />
     <div class="main scripture">
         {#if !previewBibleId || $notFound.bible?.includes(previewBibleId) || !$scriptures[previewBibleId] || apiError}
             <Center faded>

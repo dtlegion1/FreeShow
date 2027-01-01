@@ -1,14 +1,16 @@
 import { get } from "svelte/store"
 import { setActiveScripture } from "../converters/bible"
 import { playScripture, resolveScriptureReference } from "../components/drawer/bible/scripture"
+import { activeScripture, openScripture } from "../stores"
 import { history } from "../components/helpers/history"
 import { setOutput } from "../components/helpers/output"
 import { getLayoutRef } from "../components/helpers/show"
 import { updateOut } from "../components/helpers/showActions"
 import { loadShows } from "../components/helpers/setShow"
 import { clearAll, clearBackground, clearSlide } from "../components/output/clear"
-import { activeProject, activeShow, outLocked, projects, scriptureSettings, scriptures, showsCache } from "../stores"
+import { activeProject, activeShow, outLocked, projects, showsCache } from "../stores"
 import { expandBibleReference } from "./bibleLookup"
+import { applyMultilingualSelection, ensureMultilingualOutput, getMultilingualSettings } from "./multilingualApply"
 
 export const EEDS_BILINGUAL_COLLECTION_ID = "eeds-bilingual"
 
@@ -48,34 +50,24 @@ export async function sendShowLive(showId: string) {
 
 export function applyBilingualBible(primaryId: string, secondaryId: string) {
     if (!primaryId) return
-
-    if (!secondaryId || secondaryId === primaryId) {
-        setActiveScripture(primaryId)
-        scriptureSettings.update((settings) => ({ ...settings, template: "scripture", showAllVersions: false }))
-        return
-    }
-
-    scriptures.update((all) => {
-        all[EEDS_BILINGUAL_COLLECTION_ID] = {
-            name: "EEDS bilingual",
-            customName: "EEDS bilingual",
-            collection: { versions: [primaryId, secondaryId], previewIndex: 0 }
-        }
-        return all
-    })
-    setActiveScripture(EEDS_BILINGUAL_COLLECTION_ID)
-    scriptureSettings.update((settings) => ({ ...settings, template: "scripture_2", showAllVersions: true }))
+    applyMultilingualSelection(!secondaryId || secondaryId === primaryId ? [primaryId] : [primaryId, secondaryId])
 }
 
 export async function sendBibleLive(query: string, scriptureId = "") {
     if (get(outLocked)) return false
 
-    if (scriptureId) setActiveScripture(scriptureId)
+    ensureMultilingualOutput()
+    if (scriptureId && !getMultilingualSettings().enabled) setActiveScripture(scriptureId)
 
     const candidates = expandBibleReference(query)
     for (const candidate of candidates) {
         const resolved = await resolveScriptureReference(candidate, scriptureId)
         if (!resolved) continue
+        activeScripture.set({
+            id: resolved.id,
+            reference: { book: resolved.book, chapters: [resolved.chapter], verses: [resolved.verses] }
+        })
+        openScripture.set({ book: resolved.book, chapter: resolved.chapter, verses: [resolved.verses], play: false })
         await playScripture()
         return true
     }

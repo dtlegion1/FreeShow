@@ -93,6 +93,7 @@ import {
     windowState
 } from "../stores"
 import { setupCloudSync } from "../utils/cloudSync"
+import { ensureEedsScriptureTemplates } from "../utils/createData"
 import { newToast } from "../utils/common"
 import { translateText } from "../utils/language"
 import { startPcoPlanChangeWatcher } from "../utils/pcoPlanSync"
@@ -142,7 +143,10 @@ export const mainResponses: MainResponses = {
         projectTemplates.set(a.projectTemplates || {})
     },
     [Main.OVERLAYS]: (a) => overlays.set(a),
-    [Main.TEMPLATES]: (a) => templates.set(a),
+    [Main.TEMPLATES]: (a) => {
+        templates.set(a)
+        ensureEedsScriptureTemplates()
+    },
     [Main.EVENTS]: (a) => events.set(a),
     [Main.MEDIA]: (a) => media.set(a),
     [Main.THEMES]: (a) => {

@@ -98,6 +98,26 @@ export function lookupBookNames(book: string): BookNames | null {
     return ALIAS_INDEX[normalizeBookToken(book)] || null
 }
 
+export function localizedBookName(book: number | string, language: string): string {
+    const index = Number(book) - 1
+    const names = BOOKS[index]?.names
+    if (!names) return ""
+    if (language === "fr" || language === "fr_FR") return names.fr
+    if (language === "ht") return names.ht
+    return names.en
+}
+
+export function languageFromBibleId(id: string, metadataLanguage = ""): "en" | "fr" | "ht" | "" {
+    const lang = (metadataLanguage || "").toLowerCase()
+    if (lang.startsWith("fr")) return "fr"
+    if (lang.startsWith("ht") || lang.startsWith("hat")) return "ht"
+    if (lang.startsWith("en")) return "en"
+    if (id === "eeds-lsg") return "fr"
+    if (id === "eeds-hc") return "ht"
+    if (id === "eeds-kjv") return "en"
+    return ""
+}
+
 export function expandBibleReference(query: string): string[] {
     const parsed = parseBibleQuery(query)
     if (!parsed) return [query.trim()].filter(Boolean)

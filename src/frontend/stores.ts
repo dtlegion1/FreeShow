@@ -339,7 +339,21 @@ export const scriptureSettings: Writable<any> = writable({
     longVersesChars: 100,
     longVersesTolerance: 0,
     splitLongVersesSuffix: false,
-    smartSplit: true
+    smartSplit: true,
+    multilingual: {
+        enabled: true,
+        defaultsApplied: false,
+        versions: [
+            { id: "eeds-lsg", fontFamily: "Candara", fontSize: 70, color: "#FFFFFF", bold: true, italic: false },
+            { id: "eeds-hc", fontFamily: "Candara", fontSize: 70, color: "#FFFFFF", bold: true, italic: false },
+            { id: "eeds-kjv", fontFamily: "Candara", fontSize: 70, color: "#FFFFFF", bold: true, italic: false }
+        ],
+        versesPerSlide: 1,
+        showVerseNumbers: false,
+        referencePosition: "top",
+        showVersionNames: true,
+        missingNotice: ""
+    }
 }) // {default}
 
 // DRAWER

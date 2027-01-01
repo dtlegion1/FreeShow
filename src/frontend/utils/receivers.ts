@@ -66,6 +66,7 @@ import {
     visualizerData,
     websiteAction
 } from "../stores"
+import { ensureEedsScriptureTemplates } from "./createData"
 import { newToast } from "./common"
 import { syncDrive } from "./drive"
 import { setLanguage } from "./language"
@@ -212,7 +213,10 @@ export const receiveOUTPUTasOUTPUT: any = {
     SHOWS: (a: any) => showsCache.set(a),
     CATEGORIES: (a: any) => categories.set(a),
 
-    TEMPLATES: (a: any) => templates.set(a),
+    TEMPLATES: (a: any) => {
+        templates.set(a)
+        ensureEedsScriptureTemplates()
+    },
     OVERLAYS: (a: any) => overlays.set(clone(a)),
     EVENTS: (a: any) => events.set(a),
     GROUPS: (a: any) => groups.set(a),

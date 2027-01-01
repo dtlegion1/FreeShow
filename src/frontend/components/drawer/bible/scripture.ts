@@ -16,6 +16,9 @@ import { activeProject, activeScripture, activeShow, drawerTabsData, media, notF
 import { trackScriptureUsage } from "../../../utils/analytics"
 import { TemplateHelper } from "../../../utils/templates"
 import { getKey } from "../../../values/keys"
+import { buildMultilingualReference, languageStyleCss, multilingualTemplateId, versionAbbreviation } from "../../../eeds/multilingual"
+import { alignMultilingualBibleContent } from "../../../eeds/multilingualContent"
+import { bibleLanguage, ensureMultilingualOutput, getMultilingualSettings, getMultilingualVersionIds, isMultilingualActive } from "../../../eeds/multilingualApply"
 import { customActionActivation } from "../../actions/actions"
 import { getItemText } from "../../edit/scripts/textStyle"
 import { clone, removeDuplicates } from "../../helpers/array"
@@ -135,7 +138,7 @@ async function getLocalBible(id: string) {
 export async function getActiveScripturesContent(selectedVerses: (number | string)[][] | null = null) {
     const tabId = get(drawerTabsData).scripture?.activeSubTab || ""
     const selectedScriptureData = get(scriptures)[tabId]
-    if (!selectedScriptureData) return null
+    if (!selectedScriptureData && !isMultilingualActive(tabId)) return null
 
     const active = get(activeScripture).reference
 
@@ -149,9 +152,13 @@ export async function getActiveScripturesContent(selectedVerses: (number | strin
 
     if (!selectedVerses[0]?.length) return null
 
-    const currentScriptures = selectedScriptureData.collection?.versions || [tabId]
+    const multilingualIds = isMultilingualActive(tabId) ? getMultilingualVersionIds() : []
+    if (multilingualIds.length) {
+        selectedVerses = selectedVerses.map((chapterVerses) => [...new Set((chapterVerses || []).map((verse) => getVerseIdParts(verse).id))])
+    }
+    const currentScriptures = multilingualIds.length ? multilingualIds : selectedScriptureData?.collection?.versions || [tabId]
 
-    return (await Promise.all(
+    const loaded = (await Promise.all(
         currentScriptures
             .map(async (id) => {
                 const BibleData = await loadJsonBible(id)
@@ -202,7 +209,7 @@ export async function getActiveScripturesContent(selectedVerses: (number | strin
                 const offsets = selectedScriptureData?.collection?.offsets || {}
                 const offset = offsets[offsetId] || 0
 
-                const splitLongVerses = get(scriptureSettings).splitLongVerses
+                const splitLongVerses = get(scriptureSettings).splitLongVerses && !multilingualIds.length
                 const expandedSelectedVerses: (number | string)[][] = clone(selectedVerses)!.map((chapterVs) => {
                     if (!offset) return [...chapterVs]
 
@@ -271,6 +278,15 @@ export async function getActiveScripturesContent(selectedVerses: (number | strin
             })
             .filter(Boolean)
     )) as BibleContent[]
+
+    if (!multilingualIds.length) return loaded
+
+    const aligned = alignMultilingualBibleContent(loaded, multilingualIds.length)
+    const notice = aligned.missing.length ? aligned.missing.map((item) => `${item.verse}: ${item.missing.join(", ")}`).join(" · ") : ""
+    if (get(scriptureSettings).multilingualMissing !== notice) {
+        scriptureSettings.update((settings) => ({ ...settings, multilingualMissing: notice }))
+    }
+    return aligned.contents
 }
 
 // Sort verses by numeric verse id and subverse (e.g. "2_0", "2_1") so mixed
@@ -293,16 +309,43 @@ export function sortScriptureSelection(selection: (string | number)[]) {
 
 // OUTPUT
 
+let multilingualLiveSlides: { slides: Item[][]; slideDynamicValues: any[]; attributions: string[]; index: number } | null = null
+
+export function advanceMultilingualLiveSlide(next = true) {
+    if (!multilingualLiveSlides?.slides.length) return false
+    const output = getFirstActiveOutput()?.out?.slide
+    if (output?.id !== "temp") return false
+
+    const index = multilingualLiveSlides.index + (next ? 1 : -1)
+    if (index < 0 || index >= multilingualLiveSlides.slides.length) return false
+
+    multilingualLiveSlides.index = index
+    setOutput("slide", {
+        ...output,
+        tempItems: multilingualLiveSlides.slides[index] || [],
+        previousSlides: multilingualLiveSlides.slides.slice(Math.max(0, index - 3), index).reverse(),
+        nextSlides: multilingualLiveSlides.slides.slice(index + 1, index + 4),
+        customDynamicValues: multilingualLiveSlides.slideDynamicValues[index] || {}
+    })
+    return true
+}
+
 export async function playScripture() {
     if (get(outLocked)) return
 
+    ensureMultilingualOutput()
     const biblesContent = await getActiveScripturesContent()
     if (!biblesContent?.length || !biblesContent[0]) return
 
     const selectedChapters = biblesContent[0].chapters || []
     const selectedVerses = biblesContent[0].activeVerses || []
 
-    const { slides, attributions, slideDynamicValues } = await getScriptureSlidesNew({ biblesContent, selectedChapters, selectedVerses }, true)
+    const multilingualLive = isMultilingualActive()
+    const { slides, attributions, slideDynamicValues } = await getScriptureSlidesNew({ biblesContent, selectedChapters, selectedVerses }, !multilingualLive)
+    multilingualLiveSlides = multilingualLive ? { slides, slideDynamicValues, attributions, index: 0 } : null
+    const slideIndex = 0
+    const currentSlides = slides[slideIndex] || slides[0] || []
+    const currentDynamicValues = slideDynamicValues[slideIndex] || slideDynamicValues[0]
 
     const fullReferenceRange = buildFullReferenceRange(selectedChapters, selectedVerses)
     // include every selected chapter/verse in the displayed reference label
@@ -351,12 +394,12 @@ export async function playScripture() {
 
     const settings = { backgroundColor: _template.getSetting("backgroundColor") }
 
-    const tempItems: Item[] = slides[0] || []
+    const tempItems: Item[] = currentSlides
     const categoryId = get(drawerTabsData).scripture?.activeSubTab || ""
 
-    const [previousSlides, nextSlides] = await Promise.all([getPreviousSlides(), getNextSlides()])
+    const [previousSlides, nextSlides] = multilingualLiveSlides && multilingualLiveSlides.slides.length > 1 ? [multilingualLiveSlides.slides.slice(0, 0), multilingualLiveSlides.slides.slice(1, 4)] : await Promise.all([getPreviousSlides(), getNextSlides()])
 
-    setOutput("slide", { id: "temp", categoryId, tempItems, previousSlides, nextSlides, attributionString, translations: biblesContent.length, settings, customDynamicValues: slideDynamicValues[0] })
+    setOutput("slide", { id: "temp", categoryId, tempItems, previousSlides, nextSlides, attributionString, translations: biblesContent.length, settings, customDynamicValues: currentDynamicValues })
 
     // track
     const reference = `${biblesContent[0].book} ${fullReferenceRange || biblesContent[0].chapters[0]}`.trim()
@@ -800,8 +843,9 @@ export async function getScriptureSlidesNew(data: any, onlyOne = false, disableR
     if (!biblesContent?.length || !biblesContent[0]) return { slides: [], groupNames: [], attributions: [], slideDynamicValues: [] }
 
     const totalVerses = selectedVerses.reduce((sum, chapterVerses) => sum + (chapterVerses?.length || 0), 0)
-    const smartSplit = get(scriptureSettings).smartSplit !== false
-    let perSlide = get(scriptureSettings).versesPerSlide || 3
+    const multilingual = isMultilingualActive()
+    const smartSplit = multilingual ? false : get(scriptureSettings).smartSplit !== false
+    let perSlide = multilingual ? getMultilingualSettings().versesPerSlide || 1 : get(scriptureSettings).versesPerSlide || 3
     let slidesCount = 1
 
     if (smartSplit) {
@@ -978,7 +1022,7 @@ export async function getScriptureSlidesNew(data: any, onlyOne = false, disableR
             const justVerses = verses.split(divider)[1] || ""
             if (j === 0) {
                 const mergedBooks = removeDuplicates(biblesContent.map((a) => a?.book).filter(Boolean)).join(" / ")
-                const mergedReference = `${mergedBooks} ${verses}`.trim()
+                const mergedReference = multilingualReference(biblesContent, verses) || `${mergedBooks} ${verses}`.trim()
 
                 slideDynamicValues[i].scripture_reference = format(mergedReference)
                 slideDynamicValues[i][`{key_${i}_${j}}`] = `scripture_text`
@@ -1014,7 +1058,7 @@ export async function getScriptureSlidesNew(data: any, onlyOne = false, disableR
 
     // remove text in () on scripture names
     const bibleVersions = biblesContent.map((a) => (a?.version || "").replace(/\([^)]*\)/g, "").trim())
-    const mergedNames = bibleVersions.join(" + ")
+    const mergedNames = isMultilingualActive() ? multilingualFooter(biblesContent) : bibleVersions.join(" + ")
     const mergedBooks = removeDuplicates(biblesContent.map((a) => a?.book).filter(Boolean)).join(" / ")
     const mergedBooksAbbr = removeDuplicates(biblesContent.map((a) => a?.bookAbbr).filter(Boolean)).join(" / ")
 
@@ -1197,7 +1241,100 @@ export async function getScriptureSlidesNew(data: any, onlyOne = false, disableR
         slideDynamicValues = [referenceSliceDV, ...slideDynamicValues]
     }
 
+    if (isMultilingualActive()) {
+        applyMultilingualSlideStyles(newSlides)
+        updateMultilingualFooters(newSlides, scriptureVerseContent, biblesContent, slideDynamicValues, mergedNames)
+    }
+
     return { slides: newSlides, groupNames, attributions, slideDynamicValues }
+}
+
+function multilingualReference(biblesContent: BibleContent[], fallbackRange: string) {
+    if (!isMultilingualActive() || !biblesContent[0]) return ""
+    const language = bibleLanguage(biblesContent[0].id) || "fr"
+    return (
+        buildMultilingualReference({
+            bookId: biblesContent[0].bookId,
+            language,
+            fallbackBook: biblesContent[0].book,
+            chapters: biblesContent[0].chapters,
+            verses: biblesContent[0].activeVerses,
+            divider: getReferenceDivider()
+        }) || fallbackRange
+    )
+}
+
+function multilingualFooter(biblesContent: BibleContent[]) {
+    if (!getMultilingualSettings().showVersionNames) return ""
+    return biblesContent
+        .filter((bible) => bible)
+        .map((bible) => versionAbbreviation(bible.id, bible.version, bible.metadata?.abbreviation || get(scriptures)[bible.id]?.metadata?.abbreviation || ""))
+        .join(" - ")
+}
+
+function withLanguageSpacers(lines: { align?: string; text?: { value?: string }[] }[]) {
+    if (lines.length < 2) return lines
+    const spaced: typeof lines = []
+    lines.forEach((line, index) => {
+        spaced.push(line)
+        if (index < lines.length - 1) spaced.push({ align: "text-align: center;", text: [{ value: " " }] })
+    })
+    return spaced
+}
+
+function updateMultilingualFooters(slides: Item[][], scriptureVerseContent: { text: string }[][][], biblesContent: BibleContent[], slideDynamicValues: { [key: string]: string | [string, string][] }[], originalFooter: string) {
+    if (!getMultilingualSettings().showVersionNames || !originalFooter) return
+    slides.forEach((items, slideIndex) => {
+        const present = (scriptureVerseContent[slideIndex] || [])
+            .map((verses, bibleIndex) =>
+                verses.some((verse) =>
+                    String(verse.text || "")
+                        .replace(/<[^>]+>/g, "")
+                        .trim()
+                )
+                    ? biblesContent[bibleIndex]
+                    : null
+            )
+            .filter(Boolean) as BibleContent[]
+        const footer = multilingualFooter(present)
+        if (slideDynamicValues[slideIndex]) slideDynamicValues[slideIndex].scripture_name = footer
+        items.forEach((item) => {
+            item.lines?.forEach((line) => {
+                line.text?.forEach((textObj) => {
+                    if (textObj.value === originalFooter) textObj.value = footer
+                })
+            })
+        })
+    })
+}
+
+function applyMultilingualSlideStyles(slides: Item[][]) {
+    const stylesByIndex = getMultilingualSettings().versions
+    slides.forEach((items) => {
+        items.forEach((item) => {
+            item.lines = (item.lines || [])
+                .map((line) => {
+                    line.text = (line.text || []).map((textObj) => {
+                        const key = String(textObj.sourceDynamicKey || "")
+                        const match = key.match(/^scripture(\d+)_text/)
+                        if (!match) return textObj
+                        const style = stylesByIndex[Number(match[1]) - 1]
+                        if (!style) return textObj
+                        return { ...textObj, style: `${textObj.style || ""};${languageStyleCss(style)}` }
+                    })
+                    return line
+                })
+                .filter((line) => {
+                    const text = (line.text || [])
+                        .map((part) => part.value || "")
+                        .join("")
+                        .replace(/<[^>]+>/g, "")
+                        .trim()
+                    return !!text && text !== "/"
+                })
+            item.lines = withLanguageSpacers(item.lines || []) as Item["lines"]
+        })
+    })
 }
 
 // DEPRECATED
@@ -1816,6 +1953,7 @@ function getVerseSeparator(verse: { verseId: string }, nextVerse: { verseId: str
 }
 
 export async function createScriptureShow() {
+    ensureMultilingualOutput()
     const biblesContent = await getActiveScripturesContent()
     if (!biblesContent?.length) return
 
@@ -1986,6 +2124,12 @@ function fixHTMLTags(items: Item[]) {
 }
 
 function getScriptureTemplateId() {
+    if (isMultilingualActive()) {
+        const count = getMultilingualVersionIds().length || 1
+        const multilingualId = multilingualTemplateId(count)
+        if (get(templates)[multilingualId]) return multilingualId
+    }
+
     const scriptureTemplate = get(scriptureSettings).template || "scripture"
 
     const onlyOneNormalOutput = getAllNormalOutputs().length === 1
@@ -2001,6 +2145,9 @@ export function getReferenceText(biblesContent: BibleContent[]) {
 
     // const referenceTextItem = items.find((a) => a.lines?.find((a) => a.text?.find((a) => a.value.includes(":") && a.value.length < 25)))
     // if (referenceTextItem) return referenceTextItem.lines?.[0]?.text?.[0]?.value
+
+    const multilingual = multilingualReference(biblesContent, "")
+    if (multilingual) return multilingual
 
     const books = removeDuplicates(biblesContent.map((a) => a?.book).filter(Boolean)).join(" / ")
     // reflect all selected chapters when labeling slides/previews
